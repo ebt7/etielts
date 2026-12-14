@@ -1,0 +1,6 @@
+{
+  "name": "IELTS Computer-Delivered Reading Test",
+  "description": "Authentic British Council / IDP style Computer-Delivered IELTS Academic Reading mock test interface with split-pane passage highlighting, timer, accessibility controls, and auto-grading.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
