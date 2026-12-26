@@ -193,8 +193,13 @@ const writingSchema: Schema = {
 const speakingQuestionSchema: Schema = {
   type: Type.OBJECT,
   properties: {
+    topic: { type: Type.STRING },
     text: { type: Type.STRING },
     sampleAnswer: { type: Type.STRING },
+    sampleAnswerSource: {
+      type: Type.STRING,
+      description: 'Use "pdf_v3" if copied from a provided model PDF, otherwise "ai_band9".',
+    },
   },
   required: ['text'],
 };
@@ -224,6 +229,7 @@ const speakingSchema: Schema = {
         prepSeconds: { type: Type.INTEGER },
         speakSeconds: { type: Type.INTEGER },
         sampleResponse: { type: Type.STRING },
+        sampleAnswerSource: { type: Type.STRING },
       },
       required: ['cueCardTitle', 'prompts', 'closingInstruction', 'prepSeconds', 'speakSeconds'],
     },

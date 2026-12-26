@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   AlertCircle,
   BookOpen,
@@ -7,6 +7,7 @@ import {
   FileText,
   Headphones,
   Loader2,
+  Lock,
   Mic,
   PenTool,
   Play,
@@ -22,11 +23,18 @@ import {
 } from '../services/geminiExtractor';
 import type {
   AnyIELTSTest,
+  BrandAssets,
   ExtractionModelOption,
   IELTSModule,
+  SpeakingTest,
 } from '../types/ielts';
+import { isAdminAuthenticated, logoutAdmin } from '../utils/adminAuth';
+import { t } from '../utils/i18n';
+import { sortSpeakingTestsSerially } from '../utils/speakingEngine';
+import { DEFAULT_BRAND_ASSETS } from '../utils/storage';
 import { normalizeExtractedTest } from '../utils/testNormalizer';
 import type { ThemePalette } from '../utils/themeTokens';
+import { AdminLoginGate } from './AdminLoginGate';
 import { AdminPreviewEditor } from './AdminPreviewEditor';
 
 interface AdminPanelProps {
@@ -34,6 +42,10 @@ interface AdminPanelProps {
   onSaveTest: (test: AnyIELTSTest) => void;
   onDeleteTest: (testId: string) => void;
   onLaunchInStudentPortal: (testId: string) => void;
+  brandAssets?: BrandAssets;
+  onUpdateBrandAssets?: (next: BrandAssets) => void;
+  onResetBrandAssets?: () => void;
+  onLockAndExit?: () => void;
   palette: ThemePalette;
 }
 
@@ -53,8 +65,15 @@ export function AdminPanel({
   onSaveTest,
   onDeleteTest,
   onLaunchInStudentPortal,
+  brandAssets = DEFAULT_BRAND_ASSETS,
+  onUpdateBrandAssets,
+  onResetBrandAssets,
+  onLockAndExit,
   palette,
 }: AdminPanelProps) {
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() =>
+    isAdminAuthenticated()
+  );
   const [activeModule, setActiveModule] = useState<IELTSModule>('reading');
   const [selectedModel, setSelectedModel] =
     useState<ExtractionModelOption>('gemini-3.8-flash');
@@ -71,7 +90,11 @@ export function AdminPanel({
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [editingDraft, setEditingDraft] = useState<AnyIELTSTest | null>(null);
 
-  const moduleTests = tests.filter((t) => t.module === activeModule);
+  const filteredModuleTests = tests.filter((t) => t.module === activeModule);
+  const moduleTests =
+    activeModule === 'speaking'
+      ? sortSpeakingTestsSerially(filteredModuleTests as SpeakingTest[])
+      : filteredModuleTests;
 
   const handleModuleChange = (mod: IELTSModule) => {
     setActiveModule(mod);
@@ -134,6 +157,31 @@ export function AdminPanel({
         err instanceof Error ? err.message : 'Failed to load audio file.'
       );
     }
+  };
+
+  const handleBrandImageUpload = (
+    field: keyof BrandAssets,
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file || !onUpdateBrandAssets) return;
+    if (!file.type.startsWith('image/')) {
+      setErrorMsg('Please choose a valid PNG, JPG, SVG, or WebP image file.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        onUpdateBrandAssets({
+          ...brandAssets,
+          [field]: reader.result,
+        });
+        setStatusMsg(
+          `Updated ${field === 'logoUrl' ? 'ET IELTS Brand Logo' : 'Study Abroad Banner'} asset.`
+        );
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleExtract = async () => {
@@ -254,37 +302,70 @@ export function AdminPanel({
   const activeModuleLabel =
     MODULE_META.find((m) => m.id === activeModule)?.label ?? activeModule;
 
+  if (!isAuthenticated) {
+    return (
+      <AdminLoginGate
+        onLoginSuccess={() => setIsAuthenticated(true)}
+        palette={palette}
+        logoUrl={brandAssets?.logoUrl}
+      />
+    );
+  }
+
   return (
     <main className={`flex-1 overflow-y-auto cd-scroll px-3 sm:px-6 py-5 sm:py-6 ${palette.appBg}`}>
       <div className="max-w-6xl mx-auto space-y-6">
         {/* Top Admin Header & Model Settings */}
         <div className={`border ${palette.border} ${palette.headerBg} p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4`}>
           <div className="min-w-0">
-            <h1 className="text-lg sm:text-xl font-bold">
-              Admin Upload &amp; Mock Test Builder
-            </h1>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-lg sm:text-xl font-bold">
+                Admin Upload &amp; Mock Test Builder
+              </h1>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                {t('adminLoggedInBadge')}
+              </span>
+            </div>
             <p className={`text-xs ${palette.textMuted} mt-1`}>
               Upload IELTS PDF, DOCX, or TXT test documents to extract structured questions, answer keys, and explanations into localStorage.
             </p>
           </div>
 
-          <label className="flex flex-wrap sm:flex-nowrap items-center gap-2 text-xs w-full sm:w-auto min-w-0">
-            <span className={`font-semibold whitespace-nowrap ${palette.textMuted}`}>
-              AI Extraction Model:
-            </span>
-            <select
-              aria-label="AI Extraction Model"
-              value={selectedModel}
-              onChange={(e) =>
-                setSelectedModel(e.target.value as ExtractionModelOption)
-              }
-              className={`w-full sm:w-auto max-w-full px-2.5 py-1.5 text-xs font-semibold border ${palette.inputBg} ${palette.inputBorder} ${palette.inputText} cursor-pointer`}
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 w-full sm:w-auto">
+            <label className="flex flex-wrap sm:flex-nowrap items-center gap-2 text-xs w-full sm:w-auto min-w-0">
+              <span className={`font-semibold whitespace-nowrap ${palette.textMuted}`}>
+                AI Extraction Model:
+              </span>
+              <select
+                aria-label="AI Extraction Model"
+                value={selectedModel}
+                onChange={(e) =>
+                  setSelectedModel(e.target.value as ExtractionModelOption)
+                }
+                className={`w-full sm:w-auto max-w-full px-2.5 py-1.5 text-xs font-semibold border ${palette.inputBg} ${palette.inputBorder} ${palette.inputText} cursor-pointer`}
+              >
+                <option value="gemini-3.8-flash">gemini-3.8-flash (Primary)</option>
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fallback Lite)</option>
+                <option value="gemini-4-hydrogen">gemini-4-hydrogen (Fallback Hydrogen)</option>
+              </select>
+            </label>
+
+            <button
+              type="button"
+              data-testid="admin-logout-btn"
+              onClick={() => {
+                logoutAdmin();
+                setIsAuthenticated(false);
+                onLockAndExit?.();
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 bg-rose-50/70 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/60 transition-colors cursor-pointer shadow-2xs whitespace-nowrap shrink-0"
+              title="Lock session and exit restricted panel"
             >
-              <option value="gemini-3.8-flash">gemini-3.8-flash (Primary)</option>
-              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fallback Lite)</option>
-              <option value="gemini-4-hydrogen">gemini-4-hydrogen (Fallback Hydrogen)</option>
-            </select>
-          </label>
+              <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Lock / Exit Admin</span>
+            </button>
+          </div>
         </div>
 
         {/* Module Selector Tabs */}
@@ -616,6 +697,157 @@ export function AdminPanel({
             </div>
           )}
         </section>
+
+        {/* Site Branding & Banner Assets (Optional Swap / Override) */}
+        {onUpdateBrandAssets && (
+          <section
+            aria-label="Site Branding and Banner Assets"
+            className={`border ${palette.border} ${palette.surfaceBg}`}
+          >
+            <div
+              className={`${palette.headerBg} ${palette.border} border-b px-5 py-3 flex flex-wrap items-center justify-between gap-2`}
+            >
+              <div>
+                <h2 className="text-sm font-bold">
+                  Site Branding &amp; Banner Assets
+                </h2>
+                <p className={`text-xs ${palette.textMuted}`}>
+                  Swap the ET IELTS brand logo or full-width Study Abroad Landing Page banner anytime.
+                </p>
+              </div>
+              {onResetBrandAssets && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onResetBrandAssets();
+                    setStatusMsg('Restored default ET IELTS Logo and Study Abroad Banner.');
+                  }}
+                  className={`px-3 py-1.5 text-xs font-semibold border ${palette.border} ${palette.surfaceBg} ${palette.optionHover} cursor-pointer`}
+                >
+                  Reset to Default Assets
+                </button>
+              )}
+            </div>
+
+            <div className="p-5 grid grid-cols-1 md:grid-cols-2 gap-5">
+              {/* Brand Logo Asset */}
+              <div className={`border ${palette.border} ${palette.headerBg} p-4 space-y-3`}>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold">ET IELTS Brand Logo (Header, Footer &amp; Tab Icon)</span>
+                  <label className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold border ${palette.border} ${palette.surfaceBg} ${palette.optionHover} cursor-pointer shrink-0`}>
+                    <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Swap Logo</span>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/svg+xml,image/webp"
+                      onChange={(e) => handleBrandImageUpload('logoUrl', e)}
+                      className="sr-only"
+                    />
+                  </label>
+                </div>
+
+                <div className="bg-white border border-slate-200 rounded p-3 flex items-center justify-center min-h-[76px]">
+                  <img
+                    src={brandAssets.logoUrl}
+                    alt="Current ET IELTS Logo Preview"
+                    className="h-12 w-auto object-contain"
+                  />
+                </div>
+
+                <input
+                  type="text"
+                  aria-label="ET IELTS Logo URL"
+                  value={brandAssets.logoUrl}
+                  onChange={(e) =>
+                    onUpdateBrandAssets({
+                      ...brandAssets,
+                      logoUrl: e.target.value,
+                    })
+                  }
+                  placeholder="/assets/aistudio/ET_IELTS_Global_Learning_Logo_e626107c.png"
+                  className={`w-full px-2.5 py-1.5 text-xs border ${palette.inputBg} ${palette.inputBorder} ${palette.inputText}`}
+                />
+              </div>
+
+              {/* Study Abroad Banner Asset */}
+              <div className={`border ${palette.border} ${palette.headerBg} p-4 space-y-3`}>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold">Study Abroad Full-Width Landing Banner</span>
+                  <label className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold border ${palette.border} ${palette.surfaceBg} ${palette.optionHover} cursor-pointer shrink-0`}>
+                    <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Swap Banner</span>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      onChange={(e) => handleBrandImageUpload('studyAbroadBannerUrl', e)}
+                      className="sr-only"
+                    />
+                  </label>
+                </div>
+
+                <div className="bg-white border border-slate-200 rounded p-2 flex items-center justify-center min-h-[76px]">
+                  <img
+                    src={brandAssets.studyAbroadBannerUrl}
+                    alt="Current Study Abroad Banner Preview"
+                    className="h-16 w-auto object-contain"
+                  />
+                </div>
+
+                <input
+                  type="text"
+                  aria-label="Study Abroad Banner URL"
+                  value={brandAssets.studyAbroadBannerUrl}
+                  onChange={(e) =>
+                    onUpdateBrandAssets({
+                      ...brandAssets,
+                      studyAbroadBannerUrl: e.target.value,
+                    })
+                  }
+                  placeholder="/assets/aistudio/Study_Abroad__Dream_Bigger__Go_Global_fd0d5e01.png"
+                  className={`w-full px-2.5 py-1.5 text-xs border ${palette.inputBg} ${palette.inputBorder} ${palette.inputText}`}
+                />
+              </div>
+
+              {/* WhatsApp Support Configuration */}
+              <div className={`border ${palette.border} ${palette.headerBg} p-4 space-y-3 md:col-span-2`}>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold">{t('whatsAppConfigTitle')}</span>
+                  <span className="text-[11px] font-semibold text-teal-700 dark:text-teal-400">
+                    Live Setting
+                  </span>
+                </div>
+                <p className={`text-xs ${palette.textMuted}`}>
+                  {t('whatsAppConfigDesc')}
+                </p>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    aria-label="WhatsApp Support Number"
+                    value={brandAssets.whatsAppNumber || ''}
+                    onChange={(e) =>
+                      onUpdateBrandAssets({
+                        ...brandAssets,
+                        whatsAppNumber: e.target.value,
+                      })
+                    }
+                    placeholder={t('whatsAppNumberPlaceholder')}
+                    className={`flex-1 px-2.5 py-1.5 text-xs font-mono border ${palette.inputBg} ${palette.inputBorder} ${palette.inputText}`}
+                  />
+                  {brandAssets.whatsAppNumber && (
+                    <a
+                      href={`https://wa.me/${brandAssets.whatsAppNumber.replace(/[^0-9]/g, '')}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-3 py-1.5 text-xs font-semibold rounded border border-emerald-600 bg-emerald-600 text-white hover:bg-emerald-700 transition-colors cursor-pointer shrink-0"
+                    >
+                      Test Link
+                    </a>
+                  )}
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
       </div>
     </main>
   );

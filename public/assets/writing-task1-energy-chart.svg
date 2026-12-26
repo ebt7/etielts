@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" role="img" aria-labelledby="chart-title chart-desc">
+  <title id="chart-title">Share of Electricity Generated from Renewable Sources (2000 vs 2024)</title>
+  <desc id="chart-desc">Grouped bar chart comparing the percentage of total national electricity generated from renewable sources in Denmark, Germany, Japan, and the United Kingdom in 2000 and 2024.</desc>
+
+  <!-- Crisp Academic Exam Paper Surface -->
+  <rect x="0" y="0" width="760" height="440" fill="#FFFFFF" />
+  <rect x="0.5" y="0.5" width="759" height="439" fill="none" stroke="#CBD5E1" stroke-width="1" />
+
+  <!-- Chart Title & Subtitle -->
+  <text x="380" y="34" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#111827">
+    Share of National Electricity Generated from Renewable Sources
+  </text>
+  <text x="380" y="54" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#4B5563">
+    Percentage of total electricity output (%), 2000 compared with 2024
+  </text>
+
+  <!-- Legend -->
+  <g transform="translate(278, 68)">
+    <rect x="0" y="0" width="14" height="12" fill="#94A3B8" stroke="#475569" stroke-width="1" />
+    <text x="20" y="10" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="600" fill="#1F2937">2000</text>
+
+    <rect x="92" y="0" width="14" height="12" fill="#006B76" stroke="#004D55" stroke-width="1" />
+    <text x="112" y="10" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="600" fill="#1F2937">2024</text>
+  </g>
+
+  <!-- Plot Area: x=86 to x=716 (width 630), y=104 to y=364 (height 260, representing 0% to 100%) -->
+  <!-- Y-Axis Label -->
+  <text x="26" y="234" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="600" fill="#374151" transform="rotate(-90 26 234)">
+    Percentage of Total Electricity (%)
+  </text>
+
+  <!-- Horizontal Gridlines & Y Ticks (0, 20, 40, 60, 80, 100) -->
+  <!-- y = 364 - (pct * 2.6) -->
+  <g font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#4B5563" text-anchor="end">
+    <line x1="86" y1="104" x2="716" y2="104" stroke="#E5E7EB" stroke-width="1" />
+    <text x="76" y="108">100%</text>
+
+    <line x1="86" y1="156" x2="716" y2="156" stroke="#E5E7EB" stroke-width="1" />
+    <text x="76" y="160">80%</text>
+
+    <line x1="86" y1="208" x2="716" y2="208" stroke="#E5E7EB" stroke-width="1" />
+    <text x="76" y="212">60%</text>
+
+    <line x1="86" y1="260" x2="716" y2="260" stroke="#E5E7EB" stroke-width="1" />
+    <text x="76" y="264">40%</text>
+
+    <line x1="86" y1="312" x2="716" y2="312" stroke="#E5E7EB" stroke-width="1" />
+    <text x="76" y="316">20%</text>
+
+    <line x1="86" y1="364" x2="716" y2="364" stroke="#374151" stroke-width="1.5" />
+    <text x="76" y="368">0%</text>
+  </g>
+
+  <!-- Y Axis Line -->
+  <line x1="86" y1="104" x2="86" y2="364" stroke="#374151" stroke-width="1.5" />
+
+  <!-- Country 1: Denmark (2000: 16%, 2024: 82%) -->
+  <!-- Group center x = 165 -->
+  <g>
+    <!-- 16% => h=41.6, y=322.4 -->
+    <rect x="122" y="322.4" width="38" height="41.6" fill="#94A3B8" stroke="#475569" stroke-width="1" />
+    <text x="141" y="316" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#334155">16%</text>
+
+    <!-- 82% => h=213.2, y=150.8 -->
+    <rect x="168" y="150.8" width="38" height="213.2" fill="#006B76" stroke="#004D55" stroke-width="1" />
+    <text x="187" y="144" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#004D55">82%</text>
+
+    <text x="164" y="388" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#111827">Denmark</text>
+  </g>
+
+  <!-- Country 2: Germany (2000: 7%, 2024: 58%) -->
+  <!-- Group center x = 322 -->
+  <g>
+    <!-- 7% => h=18.2, y=345.8 -->
+    <rect x="279" y="345.8" width="38" height="18.2" fill="#94A3B8" stroke="#475569" stroke-width="1" />
+    <text x="298" y="339" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#334155">7%</text>
+
+    <!-- 58% => h=150.8, y=213.2 -->
+    <rect x="325" y="213.2" width="38" height="150.8" fill="#006B76" stroke="#004D55" stroke-width="1" />
+    <text x="344" y="206" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#004D55">58%</text>
+
+    <text x="321" y="388" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#111827">Germany</text>
+  </g>
+
+  <!-- Country 3: United Kingdom (2000: 3%, 2024: 47%) -->
+  <!-- Group center x = 479 -->
+  <g>
+    <!-- 3% => h=7.8, y=356.2 -->
+    <rect x="436" y="356.2" width="38" height="7.8" fill="#94A3B8" stroke="#475569" stroke-width="1" />
+    <text x="455" y="349" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#334155">3%</text>
+
+    <!-- 47% => h=122.2, y=241.8 -->
+    <rect x="482" y="241.8" width="38" height="122.2" fill="#006B76" stroke="#004D55" stroke-width="1" />
+    <text x="501" y="235" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#004D55">47%</text>
+
+    <text x="478" y="388" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#111827">United Kingdom</text>
+  </g>
+
+  <!-- Country 4: Japan (2000: 10%, 2024: 26%) -->
+  <!-- Group center x = 636 -->
+  <g>
+    <!-- 10% => h=26, y=338 -->
+    <rect x="593" y="338" width="38" height="26" fill="#94A3B8" stroke="#475569" stroke-width="1" />
+    <text x="612" y="331" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#334155">10%</text>
+
+    <!-- 26% => h=67.6, y=296.4 -->
+    <rect x="639" y="296.4" width="38" height="67.6" fill="#006B76" stroke="#004D55" stroke-width="1" />
+    <text x="658" y="290" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#004D55">26%</text>
+
+    <text x="635" y="388" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#111827">Japan</text>
+  </g>
+
+  <!-- Footnote -->
+  <text x="86" y="420" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#6B7280">
+    Note: Renewable sources include wind, solar, hydroelectric, and bioenergy generation.
+  </text>
+</svg>

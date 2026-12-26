@@ -35,3 +35,417 @@
 .cd-scroll::-webkit-scrollbar-thumb:hover {
   background-color: rgba(107, 114, 128, 0.7);
 }
+
+.font-display {
+  font-family: "Plus Jakarta Sans", "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.font-bengali {
+  font-family: "Noto Sans Bengali", "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@keyframes etFloatSlow {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes etFloatDelayed {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, 8px, 0);
+  }
+}
+
+@keyframes etHighlightSweep {
+  0%,
+  12% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  24%,
+  72% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  86%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.15;
+  }
+}
+
+@keyframes etHeadingDrop {
+  0%,
+  14% {
+    transform: translate3d(28px, -10px, 0) scale(1.02);
+    opacity: 0;
+  }
+  28%,
+  78% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+  92%,
+  100% {
+    transform: translate3d(0, -4px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes etPaletteFill {
+  0%,
+  26% {
+    opacity: 0.25;
+  }
+  34%,
+  80% {
+    opacity: 1;
+  }
+  92%,
+  100% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes etEntrance {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.et-float-slow {
+  animation: etFloatSlow 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+.et-float-delayed {
+  animation: etFloatDelayed 8.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.et-highlight-sweep {
+  transform-origin: left center;
+  animation: etHighlightSweep 7.5s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.et-heading-drop {
+  animation: etHeadingDrop 7.5s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.et-palette-fill {
+  animation: etPaletteFill 7.5s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.et-fade-up {
+  animation: etEntrance 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.et-fade-up-delay {
+  animation: etEntrance 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+}
+
+@keyframes etEqBar {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes etTimerRing {
+  0%,
+  100% {
+    transform: scale(0.92);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.9;
+  }
+}
+
+@keyframes etWordMeter {
+  0%,
+  15% {
+    transform: scaleX(0.45);
+  }
+  55%,
+  85% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(0.45);
+  }
+}
+
+@keyframes etKineticCycle1 {
+  0%,
+  28% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  33%,
+  95% {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0);
+  }
+  96% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes etKineticCycle2 {
+  0%,
+  28% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  33%,
+  61% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  66%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0);
+  }
+}
+
+@keyframes etKineticCycle3 {
+  0%,
+  61% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  66%,
+  94% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0);
+  }
+}
+
+@keyframes etBannerSweep {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  50%,
+  100% {
+    transform: translate3d(220%, 0, 0);
+  }
+}
+
+.et-eq-bar-1 {
+  transform-origin: bottom center;
+  animation: etEqBar 1.4s ease-in-out infinite;
+}
+
+.et-eq-bar-2 {
+  transform-origin: bottom center;
+  animation: etEqBar 1.4s ease-in-out 0.25s infinite;
+}
+
+.et-eq-bar-3 {
+  transform-origin: bottom center;
+  animation: etEqBar 1.4s ease-in-out 0.5s infinite;
+}
+
+.et-eq-bar-4 {
+  transform-origin: bottom center;
+  animation: etEqBar 1.4s ease-in-out 0.75s infinite;
+}
+
+.et-timer-ring {
+  animation: etTimerRing 3.6s ease-in-out infinite;
+}
+
+.et-word-meter {
+  transform-origin: left center;
+  animation: etWordMeter 6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.et-kinetic-1 {
+  animation: etKineticCycle1 12s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.et-kinetic-2 {
+  animation: etKineticCycle2 12s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.et-kinetic-3 {
+  animation: etKineticCycle3 12s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.et-banner-sweep {
+  animation: etBannerSweep 6.5s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.et-reveal {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition:
+    opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.et-reveal.et-reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Hero motion choreography — pure CSS, GPU-composited */
+@keyframes etHeroOrbDrift1 {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -14px, 0) scale(1.06);
+  }
+}
+
+@keyframes etHeroOrbDrift2 {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-16px, 12px, 0) scale(1.05);
+  }
+}
+
+@keyframes etStatusPing {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  75%,
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+@keyframes etVideoAura {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.985);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.015);
+  }
+}
+
+.et-hero-orb-1 {
+  animation: etHeroOrbDrift1 16s ease-in-out infinite;
+  will-change: transform;
+}
+
+.et-hero-orb-2 {
+  animation: etHeroOrbDrift2 20s ease-in-out infinite;
+  will-change: transform;
+}
+
+.et-status-ping {
+  animation: etStatusPing 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.et-video-aura {
+  animation: etVideoAura 8s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+.et-hero-stagger-1 {
+  animation: etEntrance 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0ms both;
+}
+
+.et-hero-stagger-2 {
+  animation: etEntrance 0.65s cubic-bezier(0.16, 1, 0.3, 1) 70ms both;
+}
+
+.et-hero-stagger-3 {
+  animation: etEntrance 0.65s cubic-bezier(0.16, 1, 0.3, 1) 140ms both;
+}
+
+.et-hero-stagger-4 {
+  animation: etEntrance 0.65s cubic-bezier(0.16, 1, 0.3, 1) 210ms both;
+}
+
+.et-hero-stagger-5 {
+  animation: etEntrance 0.65s cubic-bezier(0.16, 1, 0.3, 1) 280ms both;
+}
+
+.et-hero-stagger-6 {
+  animation: etEntrance 0.75s cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .et-float-slow,
+  .et-float-delayed,
+  .et-highlight-sweep,
+  .et-heading-drop,
+  .et-palette-fill,
+  .et-fade-up,
+  .et-fade-up-delay,
+  .et-eq-bar-1,
+  .et-eq-bar-2,
+  .et-eq-bar-3,
+  .et-eq-bar-4,
+  .et-timer-ring,
+  .et-word-meter,
+  .et-kinetic-1,
+  .et-banner-sweep,
+  .et-reveal,
+  .et-hero-orb-1,
+  .et-hero-orb-2,
+  .et-video-aura,
+  .et-hero-stagger-1,
+  .et-hero-stagger-2,
+  .et-hero-stagger-3,
+  .et-hero-stagger-4,
+  .et-hero-stagger-5,
+  .et-hero-stagger-6 {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .et-status-ping {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+
+  .et-kinetic-2,
+  .et-kinetic-3 {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}

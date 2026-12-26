@@ -1,362 +1,390 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Eraser, Highlighter } from 'lucide-react';
-import type { HighlightRange, ReadingPassage } from '../types/ielts';
-import { splitTextWithHighlights } from '../utils/readingEngine';
+import React, { useMemo, useState } from 'react';
+import { Eraser, GripVertical, StickyNote, X } from 'lucide-react';
+import type {
+  AnnotationPane,
+  HighlightRange,
+  QuestionGroup,
+  ReadingPassage,
+  StudyNote,
+} from '../types/ielts';
+import { countAnnotationsInPane } from '../utils/annotations';
+import { buildMatchingHeadingsLayout } from '../utils/readingInteractions';
 import type { FontSizeScale, ThemePalette } from '../utils/themeTokens';
+import {
+  HighlightableText,
+  shouldSuppressClickForAnnotation,
+  type TextAnnotationTrigger,
+} from './HighlightableText';
+
+export const HEADING_DRAG_MIME = 'application/x-ielts-heading';
 
 interface PassagePaneProps {
   passage: ReadingPassage;
-  highlights: HighlightRange[];
-  onAddHighlight: (range: Omit<HighlightRange, 'id'>) => void;
-  onClearHighlightById: (highlightId: string) => void;
-  onClearHighlightsInRange: (
-    paragraphId: string,
-    startOffset: number,
-    endOffset: number
+  answers: Record<number, string>;
+  activeQuestionNumber: number;
+  selectedHeading: { groupId: string; key: string } | null;
+  onAssignHeading: (
+    group: QuestionGroup,
+    questionNumber: number,
+    headingKey: string
   ) => void;
-  onClearParagraphHighlights: (paragraphId: string) => void;
+  onClearHeading: (questionNumber: number) => void;
+  onSelectQuestion: (questionNumber: number) => void;
+  highlights: HighlightRange[];
+  notes: StudyNote[];
+  onOpenToolbar: (trigger: TextAnnotationTrigger) => void;
+  onOpenNoteById: (noteId: string) => void;
+  onOpenPaneNotes: (pane: AnnotationPane) => void;
+  onClearPaneAnnotations: (pane: AnnotationPane) => void;
+  paneRef: React.RefObject<HTMLElement | null>;
   palette: ThemePalette;
   fontScale: FontSizeScale;
 }
 
-interface FloatingToolbarState {
-  paragraphId: string;
-  startOffset: number;
-  endOffset: number;
-  x: number;
-  y: number;
-  overlappingHighlightId?: string;
-  hasSelection: boolean;
-}
-
-function getTextOffsetWithinContainer(
-  container: HTMLElement,
-  targetNode: Node,
-  targetOffset: number
-): number | null {
-  if (!container.contains(targetNode)) return null;
-  const range = document.createRange();
-  range.selectNodeContents(container);
-  range.setEnd(targetNode, targetOffset);
-  return range.toString().length;
-}
-
 export function PassagePane({
   passage,
+  answers,
+  activeQuestionNumber,
+  selectedHeading,
+  onAssignHeading,
+  onClearHeading,
+  onSelectQuestion,
   highlights,
-  onAddHighlight,
-  onClearHighlightById,
-  onClearHighlightsInRange,
-  onClearParagraphHighlights,
+  notes,
+  onOpenToolbar,
+  onOpenNoteById,
+  onOpenPaneNotes,
+  onClearPaneAnnotations,
+  paneRef,
   palette,
   fontScale,
 }: PassagePaneProps) {
-  const paneRef = useRef<HTMLDivElement>(null);
-  const paragraphRefs = useRef<Record<string, HTMLDivElement | null>>({});
-  const [toolbar, setToolbar] = useState<FloatingToolbarState | null>(null);
+  const [dragOverSlot, setDragOverSlot] = useState<number | null>(null);
 
-  useEffect(() => {
-    const handleOutsideMouseDown = (event: MouseEvent) => {
-      const target = event.target as HTMLElement | null;
-      if (target && target.closest('[data-highlight-toolbar="true"]')) {
-        return;
-      }
-      setToolbar(null);
-    };
-    window.addEventListener('mousedown', handleOutsideMouseDown);
-    return () => window.removeEventListener('mousedown', handleOutsideMouseDown);
-  }, []);
+  const headingsLayout = useMemo(
+    () => buildMatchingHeadingsLayout(passage),
+    [passage]
+  );
 
-  // Close floating toolbar when switching passages
-  useEffect(() => {
-    setToolbar(null);
-  }, [passage.id]);
+  const passageCounts = useMemo(
+    () => countAnnotationsInPane(highlights, notes, passage, 'passage'),
+    [highlights, notes, passage]
+  );
 
-  const computeSelectionForParagraph = (
-    paragraphId: string
-  ): { startOffset: number; endOffset: number; rect: DOMRect } | null => {
-    const container = paragraphRefs.current[paragraphId];
-    const sel = window.getSelection();
-    if (!container || !sel || sel.rangeCount === 0 || sel.isCollapsed) {
-      return null;
-    }
-    const range = sel.getRangeAt(0);
-    if (!range.toString().trim()) return null;
-
-    const startOffset = getTextOffsetWithinContainer(
-      container,
-      range.startContainer,
-      range.startOffset
-    );
-    const endOffset = getTextOffsetWithinContainer(
-      container,
-      range.endContainer,
-      range.endOffset
-    );
-
-    if (startOffset === null || endOffset === null) return null;
-    const min = Math.min(startOffset, endOffset);
-    const max = Math.max(startOffset, endOffset);
-    if (max <= min) return null;
-
-    return {
-      startOffset: min,
-      endOffset: max,
-      rect: range.getBoundingClientRect(),
-    };
-  };
-
-  const clampCoordinates = (clientX: number, clientY: number) => {
-    const maxW = window.innerWidth - 220;
-    const x = Math.max(12, Math.min(clientX, maxW));
-    const y = Math.max(56, clientY);
-    return { x, y };
-  };
-
-  const handleParagraphMouseUp = (paragraphId: string) => {
-    const selectionInfo = computeSelectionForParagraph(paragraphId);
-    if (!selectionInfo) return;
-
-    const overlapping = highlights.find(
-      (h) =>
-        h.paragraphId === paragraphId &&
-        h.endOffset > selectionInfo.startOffset &&
-        h.startOffset < selectionInfo.endOffset
-    );
-
-    const { x, y } = clampCoordinates(
-      selectionInfo.rect.left + selectionInfo.rect.width / 2 - 80,
-      selectionInfo.rect.top - 44
-    );
-
-    setToolbar({
-      paragraphId,
-      startOffset: selectionInfo.startOffset,
-      endOffset: selectionInfo.endOffset,
-      x,
-      y,
-      overlappingHighlightId: overlapping?.id,
-      hasSelection: true,
-    });
-  };
-
-  const handleParagraphContextMenu = (
-    e: React.MouseEvent,
-    paragraphId: string
+  const handleDropOnParagraphSlot = (
+    e: React.DragEvent,
+    group: QuestionGroup,
+    questionNumber: number
   ) => {
-    const selectionInfo = computeSelectionForParagraph(paragraphId);
-    const targetMark = (e.target as HTMLElement | null)?.closest(
-      'mark[data-highlight-id]'
-    ) as HTMLElement | null;
-    const clickedHighlightId = targetMark?.dataset.highlightId;
-
-    if (!selectionInfo && !clickedHighlightId) {
-      return;
-    }
-
     e.preventDefault();
-    const { x, y } = clampCoordinates(e.clientX, e.clientY + 6);
-
-    if (selectionInfo) {
-      const overlapping = highlights.find(
-        (h) =>
-          h.paragraphId === paragraphId &&
-          h.endOffset > selectionInfo.startOffset &&
-          h.startOffset < selectionInfo.endOffset
+    setDragOverSlot(null);
+    const raw =
+      e.dataTransfer.getData(HEADING_DRAG_MIME) ||
+      e.dataTransfer.getData('text/plain');
+    if (!raw) return;
+    try {
+      const parsed = JSON.parse(raw) as {
+        kind?: string;
+        groupId?: string;
+        key?: string;
+      };
+      if (
+        parsed.kind === 'matching_headings' &&
+        parsed.groupId === group.id &&
+        parsed.key
+      ) {
+        onAssignHeading(group, questionNumber, parsed.key);
+      }
+    } catch {
+      const match = group.sharedOptions?.find(
+        (opt) => opt.key.toLowerCase() === raw.trim().toLowerCase()
       );
-      setToolbar({
-        paragraphId,
-        startOffset: selectionInfo.startOffset,
-        endOffset: selectionInfo.endOffset,
-        x,
-        y,
-        overlappingHighlightId: overlapping?.id ?? clickedHighlightId,
-        hasSelection: true,
-      });
-    } else if (clickedHighlightId) {
-      setToolbar({
-        paragraphId,
-        startOffset: 0,
-        endOffset: 0,
-        x,
-        y,
-        overlappingHighlightId: clickedHighlightId,
-        hasSelection: false,
-      });
+      if (match) {
+        onAssignHeading(group, questionNumber, match.key);
+      }
     }
   };
-
-  const handleApplyHighlight = () => {
-    if (!toolbar || !toolbar.hasSelection) return;
-    onAddHighlight({
-      paragraphId: toolbar.paragraphId,
-      startOffset: toolbar.startOffset,
-      endOffset: toolbar.endOffset,
-    });
-    window.getSelection()?.removeAllRanges();
-    setToolbar(null);
-  };
-
-  const handleClearHighlight = () => {
-    if (!toolbar) return;
-    if (toolbar.hasSelection) {
-      onClearHighlightsInRange(
-        toolbar.paragraphId,
-        toolbar.startOffset,
-        toolbar.endOffset
-      );
-    } else if (toolbar.overlappingHighlightId) {
-      onClearHighlightById(toolbar.overlappingHighlightId);
-    }
-    window.getSelection()?.removeAllRanges();
-    setToolbar(null);
-  };
-
-  const handleMarkClick = (e: React.MouseEvent, paragraphId: string, highlightId: string) => {
-    const sel = window.getSelection();
-    if (sel && !sel.isCollapsed && sel.toString().trim().length > 0) {
-      return;
-    }
-    e.stopPropagation();
-    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const { x, y } = clampCoordinates(rect.left, rect.top - 42);
-    setToolbar({
-      paragraphId,
-      startOffset: 0,
-      endOffset: 0,
-      x,
-      y,
-      overlappingHighlightId: highlightId,
-      hasSelection: false,
-    });
-  };
-
-  const passageHighlightsCount = highlights.filter((h) =>
-    passage.paragraphs.some((p) => p.id === h.paragraphId)
-  ).length;
 
   return (
     <section
-      ref={paneRef}
+      ref={paneRef as React.RefObject<HTMLElement>}
       aria-label={`Reading Passage ${passage.partNumber}`}
+      data-pane="passage"
       className={`h-full overflow-y-auto cd-scroll px-6 py-5 ${palette.surfaceBg}`}
     >
       {/* Part Banner */}
-      <div className={`border ${palette.border} ${palette.headerBg} px-4 py-2.5 mb-5 flex flex-wrap items-center justify-between gap-2`}>
+      <div
+        className={`border ${palette.border} ${palette.headerBg} px-4 py-2.5 mb-5 flex flex-wrap items-center justify-between gap-2`}
+      >
         <div>
           <div className="text-xs font-bold uppercase tracking-wider">
             Part {passage.partNumber}
           </div>
-          <p className={`text-xs ${palette.textMuted} mt-0.5`}>{passage.rubric}</p>
+          <p className={`text-xs ${palette.textMuted} mt-0.5`}>
+            <HighlightableText
+              containerId={`p${passage.partNumber}-ppane-rubric`}
+              pane="passage"
+              text={passage.rubric}
+              highlights={highlights}
+              onOpenToolbar={onOpenToolbar}
+              onOpenNoteById={onOpenNoteById}
+              palette={palette}
+              as="span"
+            />
+          </p>
         </div>
-        {passageHighlightsCount > 0 && (
-          <button
-            type="button"
-            onClick={() =>
-              passage.paragraphs.forEach((p) => onClearParagraphHighlights(p.id))
-            }
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium border ${palette.border} ${palette.surfaceBg} ${palette.optionHover} cursor-pointer`}
-          >
-            <Eraser className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Clear All Highlights ({passageHighlightsCount})</span>
-          </button>
-        )}
+        <div className="flex items-center gap-1.5 flex-wrap">
+          {passageCounts.notesCount > 0 && (
+            <button
+              type="button"
+              onClick={() => onOpenPaneNotes('passage')}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium border ${palette.border} ${palette.surfaceBg} ${palette.optionHover} cursor-pointer whitespace-nowrap`}
+            >
+              <StickyNote
+                className="w-3.5 h-3.5 text-amber-500"
+                aria-hidden="true"
+              />
+              <span>Notes ({passageCounts.notesCount})</span>
+            </button>
+          )}
+          {passageCounts.total > 0 && (
+            <button
+              type="button"
+              onClick={() => onClearPaneAnnotations('passage')}
+              title="Clear all highlights and notes in the Passage pane"
+              aria-label="Clear Passage Highlights"
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium border ${palette.border} ${palette.surfaceBg} ${palette.optionHover} cursor-pointer whitespace-nowrap`}
+            >
+              <Eraser className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Clear All ({passageCounts.total})</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Passage Title */}
       <h1 className={`${fontScale.passageTitle} font-bold mb-1.5`}>
-        {passage.title}
+        <HighlightableText
+          containerId={`p${passage.partNumber}-ppane-title`}
+          pane="passage"
+          text={passage.title}
+          highlights={highlights}
+          onOpenToolbar={onOpenToolbar}
+          onOpenNoteById={onOpenNoteById}
+          palette={palette}
+          as="span"
+        />
       </h1>
       {passage.subtitle && (
-        <p className={`italic ${fontScale.questionText} ${palette.textMuted} mb-2.5`}>
-          {passage.subtitle}
+        <p
+          className={`italic ${fontScale.questionText} ${palette.textMuted} mb-2.5`}
+        >
+          <HighlightableText
+            containerId={`p${passage.partNumber}-ppane-subtitle`}
+            pane="passage"
+            text={passage.subtitle}
+            highlights={highlights}
+            onOpenToolbar={onOpenToolbar}
+            onOpenNoteById={onOpenNoteById}
+            palette={palette}
+            as="span"
+          />
         </p>
       )}
       <p className={`text-xs ${palette.textMuted} mb-5`}>
-        Tip: Select any text in the passage to highlight it, or right-click highlighted text to clear.
+        Select or right-click text in the passage or questions to Highlight or
+        add a Note.
+        {headingsLayout
+          ? ' Drag headings from the right panel (or click a heading, then click a box) into the numbered boxes above each paragraph.'
+          : ''}
       </p>
 
-      {/* Passage Paragraphs */}
-      <div className="space-y-4 pb-10">
+      {/* Passage Paragraphs + Optional Matching Headings Drop Zones */}
+      <div className="space-y-5 pb-10">
         {passage.paragraphs.map((para) => {
-          const paraHighlights = highlights.filter((h) => h.paragraphId === para.id);
-          const segments = splitTextWithHighlights(para.text, paraHighlights);
+          const headingSlot = headingsLayout?.slotByParagraphId[para.id];
+          const placedKey = headingSlot
+            ? (answers[headingSlot.question.number] ?? '').trim()
+            : '';
+          const placedOption =
+            headingSlot && placedKey
+              ? headingSlot.group.sharedOptions?.find(
+                  (opt) => opt.key.toLowerCase() === placedKey.toLowerCase()
+                )
+              : undefined;
+          const isSlotActive =
+            headingSlot?.question.number === activeQuestionNumber;
+          const isDragTarget =
+            headingSlot !== undefined &&
+            dragOverSlot === headingSlot.question.number;
+          const canClickAssign =
+            headingSlot !== undefined &&
+            selectedHeading !== null &&
+            selectedHeading.groupId === headingSlot.group.id;
 
           return (
-            <div
-              key={para.id}
-              data-paragraph-id={para.id}
-              className={`flex items-start gap-3 ${fontScale.passageBody}`}
-            >
-              {para.label && (
-                <span
-                  className={`font-bold shrink-0 w-6 pt-0.5 select-none ${palette.accentText}`}
+            <div key={para.id} data-paragraph-id={para.id} className="space-y-2">
+              {/* Official CD-IELTS Matching Headings Drop Zone Directly Above Paragraph */}
+              {headingSlot && (
+                <div
+                  data-passage-heading-slot={headingSlot.question.number}
+                  data-question-number-passage={headingSlot.question.number}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                    if (dragOverSlot !== headingSlot.question.number) {
+                      setDragOverSlot(headingSlot.question.number);
+                    }
+                  }}
+                  onDragLeave={(e) => {
+                    if (
+                      !e.currentTarget.contains(e.relatedTarget as Node | null)
+                    ) {
+                      setDragOverSlot(null);
+                    }
+                  }}
+                  onDrop={(e) =>
+                    handleDropOnParagraphSlot(
+                      e,
+                      headingSlot.group,
+                      headingSlot.question.number
+                    )
+                  }
+                  onClick={(e) => {
+                    if (shouldSuppressClickForAnnotation(e)) return;
+                    if (canClickAssign && selectedHeading) {
+                      onAssignHeading(
+                        headingSlot.group,
+                        headingSlot.question.number,
+                        selectedHeading.key
+                      );
+                    } else {
+                      onSelectQuestion(headingSlot.question.number);
+                    }
+                  }}
+                  role="region"
+                  aria-label={`Heading drop zone for Question ${headingSlot.question.number}, Paragraph ${headingSlot.paragraphLabel}`}
+                  className={`flex items-center gap-2.5 px-3 py-2 min-h-[44px] cursor-pointer ${
+                    isDragTarget
+                      ? `border-2 border-solid ${palette.accentBorder} ${palette.optionSelectedBg}`
+                      : placedOption
+                        ? `border ${palette.accentBorder} ${palette.optionSelectedBg}`
+                        : canClickAssign
+                          ? `border-2 border-dashed ${palette.accentBorder} ${palette.optionSelectedBg}`
+                          : isSlotActive
+                            ? `border-2 border-dashed ${palette.accentBorder} ${palette.headerBg}`
+                            : `border border-dashed ${palette.border} ${palette.headerBg}`
+                  }`}
                 >
-                  {para.label}
-                </span>
-              )}
-              <div
-                ref={(el) => {
-                  paragraphRefs.current[para.id] = el;
-                }}
-                onMouseUp={() => handleParagraphMouseUp(para.id)}
-                onContextMenu={(e) => handleParagraphContextMenu(e, para.id)}
-                className="flex-1 select-text whitespace-pre-line"
-              >
-                {segments.map((seg, idx) =>
-                  seg.highlightId ? (
-                    <mark
-                      key={`${para.id}-seg-${idx}`}
-                      data-highlight-id={seg.highlightId}
-                      onClick={(e) =>
-                        handleMarkClick(e, para.id, seg.highlightId!)
-                      }
-                      title="Click or right-click to clear highlight"
-                      className={`${palette.highlightBg} ${palette.highlightText} px-0.5 cursor-pointer`}
-                    >
-                      {seg.text}
-                    </mark>
+                  {/* Question Number Badge */}
+                  <span
+                    className={`inline-flex items-center justify-center min-w-[26px] h-[26px] px-1.5 text-xs font-bold font-timer border shrink-0 select-none ${
+                      placedOption || isSlotActive
+                        ? `${palette.activeTabBg} ${palette.activeTabText} ${palette.accentBorder}`
+                        : `${palette.surfaceBg} ${palette.border}`
+                    }`}
+                  >
+                    {headingSlot.question.number}
+                  </span>
+
+                  {placedOption ? (
+                    <div className="flex-1 flex items-center justify-between gap-2 min-w-0">
+                      <div className="flex items-center gap-2 min-w-0 text-sm font-medium flex-1">
+                        <span
+                          draggable
+                          title="Drag to move heading to another paragraph or back to list"
+                          onDragStart={(e) => {
+                            e.dataTransfer.effectAllowed = 'move';
+                            const payload = JSON.stringify({
+                              kind: 'matching_headings',
+                              groupId: headingSlot.group.id,
+                              key: placedOption.key,
+                              fromQuestion: headingSlot.question.number,
+                            });
+                            e.dataTransfer.setData(HEADING_DRAG_MIME, payload);
+                            e.dataTransfer.setData('text/plain', payload);
+                            const row = e.currentTarget.closest(
+                              '[data-passage-heading-slot]'
+                            );
+                            if (row instanceof HTMLElement) {
+                              e.dataTransfer.setDragImage(row, 24, 18);
+                            }
+                          }}
+                          className="inline-flex items-center gap-1.5 shrink-0 cursor-grab active:cursor-grabbing select-none"
+                        >
+                          <GripVertical
+                            className={`w-3.5 h-3.5 shrink-0 ${palette.textMuted}`}
+                            aria-hidden="true"
+                          />
+                          <span className="font-bold">{placedOption.key}</span>
+                        </span>
+                        <HighlightableText
+                          containerId={`p${passage.partNumber}-qpane-opt-${headingSlot.group.id}-${placedOption.key}`}
+                          pane="questions"
+                          text={placedOption.text}
+                          highlights={highlights}
+                          onOpenToolbar={onOpenToolbar}
+                          onOpenNoteById={onOpenNoteById}
+                          palette={palette}
+                          as="span"
+                          className="truncate sm:whitespace-normal cursor-text"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onClearHeading(headingSlot.question.number);
+                        }}
+                        aria-label={`Remove heading from Question ${headingSlot.question.number}`}
+                        title="Remove heading and return to bank"
+                        className={`inline-flex items-center justify-center w-6 h-6 shrink-0 border ${palette.border} ${palette.surfaceBg} ${palette.optionHover} cursor-pointer`}
+                      >
+                        <X className="w-3.5 h-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
                   ) : (
-                    <span key={`${para.id}-seg-${idx}`}>{seg.text}</span>
-                  )
+                    <span
+                      className={`text-xs select-none ${
+                        canClickAssign || isDragTarget
+                          ? `font-semibold ${palette.accentText}`
+                          : palette.textMuted
+                      }`}
+                    >
+                      {isDragTarget
+                        ? `Release to place heading for Paragraph ${headingSlot.paragraphLabel}`
+                        : canClickAssign && selectedHeading
+                          ? `Click here to assign heading "${selectedHeading.key}" to Paragraph ${headingSlot.paragraphLabel}`
+                          : `Drop heading for Paragraph ${headingSlot.paragraphLabel} here`}
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {/* Paragraph Label & Highlightable Body */}
+              <div className={`flex items-start gap-3 ${fontScale.passageBody}`}>
+                {para.label && (
+                  <span
+                    className={`font-bold shrink-0 w-6 pt-0.5 select-none ${palette.accentText}`}
+                  >
+                    {para.label}
+                  </span>
                 )}
+                <HighlightableText
+                  containerId={para.id}
+                  pane="passage"
+                  text={para.text}
+                  highlights={highlights}
+                  onOpenToolbar={onOpenToolbar}
+                  onOpenNoteById={onOpenNoteById}
+                  palette={palette}
+                  className="flex-1 whitespace-pre-line"
+                />
               </div>
             </div>
           );
         })}
       </div>
-
-      {/* Floating / Right-Click Highlight Context Toolbar */}
-      {toolbar && (
-        <div
-          data-highlight-toolbar="true"
-          role="toolbar"
-          aria-label="Passage Highlight Controls"
-          style={{ left: `${toolbar.x}px`, top: `${toolbar.y}px` }}
-          className={`fixed z-50 flex items-center gap-1 p-1 border shadow-md ${palette.popoverBg} ${palette.popoverBorder}`}
-        >
-          {toolbar.hasSelection && (
-            <button
-              type="button"
-              onClick={handleApplyHighlight}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold hover:opacity-85 cursor-pointer whitespace-nowrap"
-            >
-              <Highlighter className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Highlight</span>
-            </button>
-          )}
-          {(toolbar.overlappingHighlightId || !toolbar.hasSelection) && (
-            <button
-              type="button"
-              onClick={handleClearHighlight}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold hover:opacity-85 cursor-pointer whitespace-nowrap"
-            >
-              <Eraser className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Clear Highlight</span>
-            </button>
-          )}
-        </div>
-      )}
     </section>
   );
 }

@@ -108,7 +108,8 @@ export function AdminPreviewEditor({
                 >
                   <option value="true_false_not_given">True / False / Not Given</option>
                   <option value="yes_no_not_given">Yes / No / Not Given</option>
-                  <option value="multiple_choice_single">Multiple Choice</option>
+                  <option value="multiple_choice_single">Multiple Choice (Single)</option>
+                  <option value="multiple_choice_multi">Multiple Choice (Multi-Select)</option>
                   <option value="matching_headings">Matching Headings</option>
                   <option value="matching_information">Matching Information</option>
                   <option value="matching_features">Matching Features / People</option>
@@ -492,12 +493,44 @@ export function AdminPreviewEditor({
         <div className="space-y-4">
           {writing.tasks.map((task, tIdx) => (
             <div key={task.id} className={`border ${palette.border} ${palette.headerBg} p-4 space-y-3`}>
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="text-sm font-bold">Writing Task {task.taskNumber}</h4>
-                <span className={`text-xs ${palette.textMuted}`}>
-                  {task.recommendedMinutes} mins · min {task.minimumWords} words
-                </span>
+                <div className="flex items-center gap-3 text-xs">
+                  <label className="flex items-center gap-1">
+                    <span className={palette.textMuted}>Mins:</span>
+                    <input
+                      type="number"
+                      value={task.recommendedMinutes}
+                      onChange={(e) => {
+                        const next = [...writing.tasks];
+                        next[tIdx] = {
+                          ...task,
+                          recommendedMinutes: Math.max(5, Number(e.target.value) || 20),
+                        };
+                        onChange({ ...writing, tasks: next });
+                      }}
+                      className={`w-14 px-1.5 py-0.5 text-xs border ${palette.inputBg} ${palette.inputBorder} ${palette.inputText}`}
+                    />
+                  </label>
+                  <label className="flex items-center gap-1">
+                    <span className={palette.textMuted}>Min words:</span>
+                    <input
+                      type="number"
+                      value={task.minimumWords}
+                      onChange={(e) => {
+                        const next = [...writing.tasks];
+                        next[tIdx] = {
+                          ...task,
+                          minimumWords: Math.max(50, Number(e.target.value) || 150),
+                        };
+                        onChange({ ...writing, tasks: next });
+                      }}
+                      className={`w-16 px-1.5 py-0.5 text-xs border ${palette.inputBg} ${palette.inputBorder} ${palette.inputText}`}
+                    />
+                  </label>
+                </div>
               </div>
+
               <label className="block text-xs">
                 <span className={`font-semibold ${palette.textMuted}`}>Task Prompt</span>
                 <textarea
@@ -511,6 +544,107 @@ export function AdminPreviewEditor({
                   className={`mt-1 w-full px-2.5 py-1.5 text-sm border ${palette.inputBg} ${palette.inputBorder} ${palette.inputText}`}
                 />
               </label>
+
+              {/* Task 1 Visual Chart / Graph / Diagram Attachment */}
+              <div className={`border ${palette.border} ${palette.surfaceBg} p-3 space-y-2.5`}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className={`text-xs font-semibold ${palette.textMuted}`}>
+                    Chart / Graph / Diagram Image (Optional — typically Task 1)
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <label
+                      className={`px-2.5 py-1 text-xs font-semibold border ${palette.border} ${palette.headerBg} ${palette.optionHover} cursor-pointer`}
+                    >
+                      <span>Upload Image</span>
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                        className="sr-only"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          const reader = new FileReader();
+                          reader.onload = () => {
+                            if (typeof reader.result === 'string') {
+                              const next = [...writing.tasks];
+                              next[tIdx] = {
+                                ...task,
+                                visualStimulusUrl: reader.result,
+                              };
+                              onChange({ ...writing, tasks: next });
+                            }
+                          };
+                          reader.readAsDataURL(file);
+                          e.target.value = '';
+                        }}
+                      />
+                    </label>
+                    {task.visualStimulusUrl && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = [...writing.tasks];
+                          next[tIdx] = {
+                            ...task,
+                            visualStimulusUrl: '',
+                          };
+                          onChange({ ...writing, tasks: next });
+                        }}
+                        className="px-2 py-1 text-xs border border-red-400 text-red-600 hover:bg-red-50 cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  <label className="block text-xs">
+                    <span className={palette.textMuted}>Image URL or Data URI</span>
+                    <input
+                      type="text"
+                      value={task.visualStimulusUrl ?? ''}
+                      onChange={(e) => {
+                        const next = [...writing.tasks];
+                        next[tIdx] = { ...task, visualStimulusUrl: e.target.value };
+                        onChange({ ...writing, tasks: next });
+                      }}
+                      placeholder="/assets/... or https://..."
+                      className={`mt-1 w-full px-2 py-1 text-xs border ${palette.inputBg} ${palette.inputBorder} ${palette.inputText}`}
+                    />
+                  </label>
+                  <label className="block text-xs">
+                    <span className={palette.textMuted}>
+                      Visual Caption / Exact Data Summary (used by AI Examiner)
+                    </span>
+                    <input
+                      type="text"
+                      value={task.visualStimulusCaption ?? ''}
+                      onChange={(e) => {
+                        const next = [...writing.tasks];
+                        next[tIdx] = {
+                          ...task,
+                          visualStimulusCaption: e.target.value,
+                        };
+                        onChange({ ...writing, tasks: next });
+                      }}
+                      placeholder="Summarize key figures in the chart for accurate AI grading"
+                      className={`mt-1 w-full px-2 py-1 text-xs border ${palette.inputBg} ${palette.inputBorder} ${palette.inputText}`}
+                    />
+                  </label>
+                </div>
+
+                {task.visualStimulusUrl && (
+                  <div className="pt-1">
+                    <img
+                      src={task.visualStimulusUrl}
+                      alt={task.visualStimulusCaption || `Task ${task.taskNumber} visual preview`}
+                      className="max-h-48 border border-gray-300 bg-white p-1"
+                    />
+                  </div>
+                )}
+              </div>
+
               <label className="block text-xs">
                 <span className={`font-semibold ${palette.textMuted}`}>Model Sample Answer</span>
                 <textarea
@@ -519,6 +653,22 @@ export function AdminPreviewEditor({
                   onChange={(e) => {
                     const next = [...writing.tasks];
                     next[tIdx] = { ...task, sampleResponse: e.target.value };
+                    onChange({ ...writing, tasks: next });
+                  }}
+                  className={`mt-1 w-full px-2.5 py-1.5 text-xs border ${palette.inputBg} ${palette.inputBorder} ${palette.inputText}`}
+                />
+              </label>
+
+              <label className="block text-xs">
+                <span className={`font-semibold ${palette.textMuted}`}>
+                  Examiner Rubric / Band Descriptor Notes
+                </span>
+                <textarea
+                  rows={2}
+                  value={task.bandDescriptors ?? ''}
+                  onChange={(e) => {
+                    const next = [...writing.tasks];
+                    next[tIdx] = { ...task, bandDescriptors: e.target.value };
                     onChange({ ...writing, tasks: next });
                   }}
                   className={`mt-1 w-full px-2.5 py-1.5 text-xs border ${palette.inputBg} ${palette.inputBorder} ${palette.inputText}`}
@@ -533,25 +683,106 @@ export function AdminPreviewEditor({
     const speaking = draft as SpeakingTest;
     return (
       <div className="space-y-4">
-        <div className={`border ${palette.border} ${palette.headerBg} p-4 space-y-2.5`}>
-          <h4 className="text-sm font-bold">Part 1: {speaking.part1.topic}</h4>
-          {speaking.part1.questions.map((q, idx) => (
+        <div className={`border ${palette.border} ${palette.headerBg} p-4 space-y-3`}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h4 className="text-sm font-bold">Part 1: {speaking.part1.topic}</h4>
             <input
-              key={q.id}
               type="text"
-              value={q.text}
-              onChange={(e) => {
-                const qs = [...speaking.part1.questions];
-                qs[idx] = { ...q, text: e.target.value };
-                onChange({ ...speaking, part1: { ...speaking.part1, questions: qs } });
-              }}
-              className={`w-full px-2.5 py-1.5 text-xs border ${palette.inputBg} ${palette.inputBorder} ${palette.inputText}`}
+              value={speaking.part1.topic}
+              onChange={(e) =>
+                onChange({
+                  ...speaking,
+                  part1: { ...speaking.part1, topic: e.target.value },
+                })
+              }
+              aria-label="Part 1 overall topic"
+              placeholder="Part 1 topic label"
+              className={`px-2.5 py-1 text-xs border ${palette.inputBg} ${palette.inputBorder} ${palette.inputText}`}
             />
+          </div>
+          {speaking.part1.questions.map((q, idx) => (
+            <div
+              key={q.id}
+              className={`border ${palette.border} ${palette.surfaceBg} p-3 space-y-2`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-bold">P1 Q{idx + 1}</span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="text"
+                    value={q.topic ?? ''}
+                    placeholder="Subtopic (e.g. Home Town)"
+                    onChange={(e) => {
+                      const qs = [...speaking.part1.questions];
+                      qs[idx] = { ...q, topic: e.target.value };
+                      onChange({ ...speaking, part1: { ...speaking.part1, questions: qs } });
+                    }}
+                    className={`px-2 py-1 text-[11px] border ${palette.inputBg} ${palette.inputBorder} ${palette.inputText}`}
+                  />
+                  <select
+                    value={q.sampleAnswerSource ?? 'ai_band9'}
+                    onChange={(e) => {
+                      const qs = [...speaking.part1.questions];
+                      qs[idx] = {
+                        ...q,
+                        sampleAnswerSource: e.target.value as 'pdf_v3' | 'ai_band9',
+                      };
+                      onChange({ ...speaking, part1: { ...speaking.part1, questions: qs } });
+                    }}
+                    aria-label={`Part 1 Question ${idx + 1} sample answer source`}
+                    className={`px-2 py-1 text-[11px] border ${palette.inputBg} ${palette.inputBorder} ${palette.inputText}`}
+                  >
+                    <option value="pdf_v3">From IELTS Speaking V3 (1) (1).pdf</option>
+                    <option value="ai_band9">AI-Generated Band 9 Model Answer</option>
+                  </select>
+                </div>
+              </div>
+              <input
+                type="text"
+                value={q.text}
+                onChange={(e) => {
+                  const qs = [...speaking.part1.questions];
+                  qs[idx] = { ...q, text: e.target.value };
+                  onChange({ ...speaking, part1: { ...speaking.part1, questions: qs } });
+                }}
+                className={`w-full px-2.5 py-1.5 text-xs font-medium border ${palette.inputBg} ${palette.inputBorder} ${palette.inputText}`}
+              />
+              <textarea
+                rows={2}
+                value={q.sampleAnswer ?? ''}
+                placeholder="Band 9 sample answer..."
+                onChange={(e) => {
+                  const qs = [...speaking.part1.questions];
+                  qs[idx] = { ...q, sampleAnswer: e.target.value };
+                  onChange({ ...speaking, part1: { ...speaking.part1, questions: qs } });
+                }}
+                className={`w-full px-2.5 py-1.5 text-xs border ${palette.inputBg} ${palette.inputBorder} ${palette.inputText}`}
+              />
+            </div>
           ))}
         </div>
 
         <div className={`border ${palette.border} ${palette.headerBg} p-4 space-y-2.5`}>
-          <h4 className="text-sm font-bold">Part 2: Cue Card</h4>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h4 className="text-sm font-bold">Part 2: Cue Card</h4>
+            <select
+              value={speaking.part2.sampleAnswerSource ?? 'ai_band9'}
+              onChange={(e) =>
+                onChange({
+                  ...speaking,
+                  part2: {
+                    ...speaking.part2,
+                    sampleAnswerSource: e.target.value as 'pdf_v3' | 'ai_band9',
+                  },
+                })
+              }
+              aria-label="Part 2 sample answer source"
+              className={`px-2 py-1 text-[11px] border ${palette.inputBg} ${palette.inputBorder} ${palette.inputText}`}
+            >
+              <option value="pdf_v3">From IELTS Speaking V3 (1) (1).pdf</option>
+              <option value="ai_band9">AI-Generated Band 9 Model Answer</option>
+            </select>
+          </div>
           <input
             type="text"
             value={speaking.part2.cueCardTitle}
@@ -561,7 +792,7 @@ export function AdminPreviewEditor({
                 part2: { ...speaking.part2, cueCardTitle: e.target.value },
               })
             }
-            className={`w-full px-2.5 py-1.5 text-sm border ${palette.inputBg} ${palette.inputBorder} ${palette.inputText}`}
+            className={`w-full px-2.5 py-1.5 text-sm font-semibold border ${palette.inputBg} ${palette.inputBorder} ${palette.inputText}`}
           />
           <textarea
             rows={4}
@@ -577,22 +808,100 @@ export function AdminPreviewEditor({
             }
             className={`w-full px-2.5 py-1.5 text-xs border ${palette.inputBg} ${palette.inputBorder} ${palette.inputText}`}
           />
+          <label className="block text-xs">
+            <span className={`font-semibold ${palette.textMuted}`}>
+              Part 2 Band 9 Sample Response
+            </span>
+            <textarea
+              rows={5}
+              value={speaking.part2.sampleResponse ?? ''}
+              onChange={(e) =>
+                onChange({
+                  ...speaking,
+                  part2: { ...speaking.part2, sampleResponse: e.target.value },
+                })
+              }
+              className={`mt-1 w-full px-2.5 py-1.5 text-xs border ${palette.inputBg} ${palette.inputBorder} ${palette.inputText}`}
+            />
+          </label>
         </div>
 
-        <div className={`border ${palette.border} ${palette.headerBg} p-4 space-y-2.5`}>
-          <h4 className="text-sm font-bold">Part 3: {speaking.part3.topic}</h4>
-          {speaking.part3.questions.map((q, idx) => (
+        <div className={`border ${palette.border} ${palette.headerBg} p-4 space-y-3`}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h4 className="text-sm font-bold">Part 3: {speaking.part3.topic}</h4>
             <input
-              key={q.id}
               type="text"
-              value={q.text}
-              onChange={(e) => {
-                const qs = [...speaking.part3.questions];
-                qs[idx] = { ...q, text: e.target.value };
-                onChange({ ...speaking, part3: { ...speaking.part3, questions: qs } });
-              }}
-              className={`w-full px-2.5 py-1.5 text-xs border ${palette.inputBg} ${palette.inputBorder} ${palette.inputText}`}
+              value={speaking.part3.topic}
+              onChange={(e) =>
+                onChange({
+                  ...speaking,
+                  part3: { ...speaking.part3, topic: e.target.value },
+                })
+              }
+              aria-label="Part 3 overall topic"
+              placeholder="Part 3 topic label"
+              className={`px-2.5 py-1 text-xs border ${palette.inputBg} ${palette.inputBorder} ${palette.inputText}`}
             />
+          </div>
+          {speaking.part3.questions.map((q, idx) => (
+            <div
+              key={q.id}
+              className={`border ${palette.border} ${palette.surfaceBg} p-3 space-y-2`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-bold">P3 Q{idx + 1}</span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="text"
+                    value={q.topic ?? ''}
+                    placeholder="Main Topic / Related Topic"
+                    onChange={(e) => {
+                      const qs = [...speaking.part3.questions];
+                      qs[idx] = { ...q, topic: e.target.value };
+                      onChange({ ...speaking, part3: { ...speaking.part3, questions: qs } });
+                    }}
+                    className={`px-2 py-1 text-[11px] border ${palette.inputBg} ${palette.inputBorder} ${palette.inputText}`}
+                  />
+                  <select
+                    value={q.sampleAnswerSource ?? 'ai_band9'}
+                    onChange={(e) => {
+                      const qs = [...speaking.part3.questions];
+                      qs[idx] = {
+                        ...q,
+                        sampleAnswerSource: e.target.value as 'pdf_v3' | 'ai_band9',
+                      };
+                      onChange({ ...speaking, part3: { ...speaking.part3, questions: qs } });
+                    }}
+                    aria-label={`Part 3 Question ${idx + 1} sample answer source`}
+                    className={`px-2 py-1 text-[11px] border ${palette.inputBg} ${palette.inputBorder} ${palette.inputText}`}
+                  >
+                    <option value="pdf_v3">From IELTS Speaking V3 (1) (1).pdf</option>
+                    <option value="ai_band9">AI-Generated Band 9 Model Answer</option>
+                  </select>
+                </div>
+              </div>
+              <input
+                type="text"
+                value={q.text}
+                onChange={(e) => {
+                  const qs = [...speaking.part3.questions];
+                  qs[idx] = { ...q, text: e.target.value };
+                  onChange({ ...speaking, part3: { ...speaking.part3, questions: qs } });
+                }}
+                className={`w-full px-2.5 py-1.5 text-xs font-medium border ${palette.inputBg} ${palette.inputBorder} ${palette.inputText}`}
+              />
+              <textarea
+                rows={2}
+                value={q.sampleAnswer ?? ''}
+                placeholder="Band 9 sample answer..."
+                onChange={(e) => {
+                  const qs = [...speaking.part3.questions];
+                  qs[idx] = { ...q, sampleAnswer: e.target.value };
+                  onChange({ ...speaking, part3: { ...speaking.part3, questions: qs } });
+                }}
+                className={`w-full px-2.5 py-1.5 text-xs border ${palette.inputBg} ${palette.inputBorder} ${palette.inputText}`}
+              />
+            </div>
           ))}
         </div>
       </div>

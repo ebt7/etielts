@@ -5,12 +5,12 @@ export const MOCK_TEST_8: ReadingTest = {
   "module": "reading",
   "variant": "academic",
   "title": "IELTS Reading Mock Test 8",
-  "sourceLabel": "newpassages.pdf (Reading Test 2 - Incomplete Source)",
+  "sourceLabel": "newpassages.pdf (Parts 1–2) + Academic Part 3",
   "status": "published",
-  "durationMinutes": 40,
-  "totalQuestions": 26,
+  "durationMinutes": 60,
+  "totalQuestions": 40,
   "createdAt": "2026-12-13T23:45:00.000Z",
-  "updatedAt": "2026-12-13T23:45:00.000Z",
+  "updatedAt": "2026-12-25T04:52:00.000Z",
   "passages": [
     {
       "id": "t8-passage-1",
@@ -364,6 +364,240 @@ export const MOCK_TEST_8: ReadingTest = {
               "acceptedAnswers": [
                 "five"
               ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t8-passage-3",
+      "partNumber": 3,
+      "title": "The Malleable Archive: Reconsolidation and the Neuroscience of Memory",
+      "subtitle": "Why neuroscientists abandoned the metaphor of permanent mental recording in favour of a dynamic, endlessly editable memory system.",
+      "rubric": "You should spend about 20 minutes on Questions 27–40, which are based on Reading Passage 3 below.",
+      "paragraphs": [
+        {
+          "id": "t8-p3-a",
+          "label": "A",
+          "text": "Across centuries of philosophy, literature, and legal convention, human memory has been imagined as an archival vault. Experiences arrive, are inscribed upon a durable internal medium, and await faithful retrieval at some future moment. Although metaphors evolved from wax tablets to filing cabinets and digital hard drives, the underlying premise remained remarkably intact: once recorded, a memory exists as a static artefact whose integrity may fade through neglect or age, yet never fundamentally alters simply by being consulted. This intuition still anchors everyday trust in autobiographical recall, reinforcing the comforting assumption that remembering resembles replaying a sealed recording rather than reassembling a fragile script shaped by present concerns, moods, and expectations."
+        },
+        {
+          "id": "t8-p3-b",
+          "label": "B",
+          "text": "For much of the twentieth century, mainstream neuroscience appeared to corroborate this archival perspective through the doctrine of systems consolidation. Building upon Donald Hebb’s cell-assembly hypothesis and later studies by Larry Squire and James McGaugh, researchers demonstrated that newly acquired traces rely initially on the hippocampus and remain biologically volatile until protein synthesis stabilises synaptic connections. Over hours, days, or years, those fragile engrams become progressively integrated into distributed neocortical networks, gradually diminishing reliance on medial temporal structures. Once this maturation concluded, orthodoxy held that consolidation was a one-way threshold: thereafter, mature memories were effectively hard-wired, immune to pharmacological interference and unchanged by routine retrieval. Any subsequent forgetting seemed merely a failure of access."
+        },
+        {
+          "id": "t8-p3-c",
+          "label": "C",
+          "text": "That consensus fractured dramatically in 2000 when Karim Nader, Glenn Schafe, and Joseph LeDoux revisited an overlooked phenomenon known as memory reconsolidation. In a landmark rodent study, the team conditioned rats to associate an auditory tone with a mild shock, allowing ample time for the fear trace to consolidate. When they later replayed the tone—merely reminding the animals of the learned association—and promptly infused the amygdala with anisomycin, a compound blocking protein synthesis, the previously entrenched fear response virtually vanished the next day. Crucially, the drug had no effect unless the memory had just been reactivated. Retrieval, it appeared, temporarily unlocked the vault, returning a consolidated memory to a labile state demanding renewed biochemical stabilisation within a narrow temporal window. Overnight, neuroscientists confronted the unsettling possibility that remembering is inherently transformative."
+        },
+        {
+          "id": "t8-p3-d",
+          "label": "D",
+          "text": "Subsequent investigations quickly cautioned against portraying every recollection as effortlessly erasable. Reactivation alone does not invariably precipitate destabilisation; rather, entry into the reconsolidation window obeys stringent boundary conditions. Particularly remote or heavily rehearsed memories often exhibit substantial resistance, demanding prolonged or atypical reminders before becoming pliable. Even more decisive, neuroscientists discovered, is the presence of prediction error—a measurable discrepancy between what an organism expects upon encountering a cue and what actually transpires. When reality mirrors expectation precisely, the brain treats the trace as already adequate and bypasses destabilisation. Only when surprising divergence signals incomplete accuracy does the memory soften enough to permit structural revision, ensuring stability unless fresh information warrants updating across future encounters with similar environmental cues."
+        },
+        {
+          "id": "t8-p3-e",
+          "label": "E",
+          "text": "Viewed strictly as an archival mechanism, this periodic vulnerability looks like an alarming engineering defect. Why would natural selection tolerate a storage architecture that jeopardises durable records every time they are accessed? Evolutionary neuroscientists contend that the paradox dissolves once memory’s biological purpose is reconsidered. Organisms inhabit turbulent, shifting environments where static transcripts of yesterday’s contingencies rapidly become obsolete. Reconsolidation provides an elegant updating channel: rather than cloning redundant, disconnected files whenever circumstances change, the brain re-opens relevant priors and weaves fresh outcomes directly into existing neural representations. Photographic fidelity is sacrificed precisely so that behavioural models remain calibrated to an unpredictable world, maximising adaptive flexibility while conserving scarce metabolic resources and supporting coherent decision-making under uncertainty."
+        },
+        {
+          "id": "t8-p3-f",
+          "label": "F",
+          "text": "The clinical ramifications of inducible lability are tantalising yet ethically fraught. Researchers studying post-traumatic stress disorder have explored administering beta-blockers such as propranolol during controlled reactivation of distressing episodes, hoping to dampen the emotional surge attached to an intact narrative without erasing factual recall. Parallel non-pharmacological protocols attempt to insert corrective extinction learning inside the brief reconsolidation window before synapses re-stabilise. While preliminary trials hint at therapeutic promise, bioethicists debate whether attenuating painful memories risks blunting moral remorse, distorting personal authenticity, or eroding empathy derived from endured hardship. Manipulating a trace, critics warn, may subtly alter the biographical scaffolding through which individuals interpret who they are and how they judge past conduct."
+        },
+        {
+          "id": "t8-p3-g",
+          "label": "G",
+          "text": "Beyond the clinic, reconsolidation unsettles institutional practices founded upon immutable recollection—most conspicuously criminal jurisprudence. Cognitive psychologists have long documented how suggestive questioning and post-event commentary warp eyewitness testimony, yet neurobiology now clarifies why those distortions feel indistinguishable from authentic memory. When a witness repeatedly retrieves a fleeting encounter under leading cues, each destabilisation invites extraneous details to fuse seamlessly with the original representation. Consequently, subjective confidence correlates poorly with historical precision. Far from serving as impartial video evidence, repeated courtroom interrogation can inadvertently overwrite the very trace it purports to uncover, complicating verdicts that rest heavily on earnest, self-assured identification offered months or years after an event."
+        },
+        {
+          "id": "t8-p3-h",
+          "label": "H",
+          "text": "Ultimately, reconsolidation compels a more modest—and arguably more sophisticated—reckoning with human recollection. Calling memory unreliable because it edits itself is akin to faulting a compass for shifting as a traveller turns. Evolution did not craft the brain to preserve pristine monuments to bygone events; it engineered an economical, future-oriented editor tasked with forecasting threat and opportunity from imperfect evidence. While acknowledging this malleability humbles our confidence in personal narratives and legal testimony alike, it also reveals the remarkable agility underlying human learning and resilience. Our past endures not as stone, but as living draft—continually revised to keep us intelligible, responsive, and oriented to the demands of the present."
+        }
+      ],
+      "questionGroups": [
+        {
+          "id": "t8-p3-g1",
+          "questionRange": {
+            "start": 27,
+            "end": 32
+          },
+          "type": "matching_headings",
+          "title": "Questions 27–32: Matching Headings",
+          "instructions": "Reading Passage 3 has eight paragraphs, A–H. Choose the correct heading for Paragraphs A–F from the list of headings below. Write the correct number, i–ix, in boxes 27–32.",
+          "sharedOptions": [
+            {
+              "key": "i",
+              "text": "Experimental evidence that retrieval can render mature traces vulnerable"
+            },
+            {
+              "key": "ii",
+              "text": "Medical applications and moral anxieties surrounding memory modification"
+            },
+            {
+              "key": "iii",
+              "text": "The long-standing belief that memories remain fixed once stored"
+            },
+            {
+              "key": "iv",
+              "text": "The evolutionary logic behind trading accuracy for adaptive revision"
+            },
+            {
+              "key": "v",
+              "text": "Why early animal trials failed to replicate in human clinical settings"
+            },
+            {
+              "key": "vi",
+              "text": "Factors governing whether recall actually opens a trace to alteration"
+            },
+            {
+              "key": "vii",
+              "text": "The classical neuroscientific view of permanent cortical storage"
+            },
+            {
+              "key": "viii",
+              "text": "Complete abolition of autobiographical memory through sleep deprivation"
+            },
+            {
+              "key": "ix",
+              "text": "How digital archives outperform biological recall in legal disputes"
+            }
+          ],
+          "questions": [
+            {
+              "number": 27,
+              "prompt": "Paragraph A",
+              "acceptedAnswers": ["iii"],
+              "evidenceParagraph": "A",
+              "explanation": "Paragraph A states: \"once recorded, a memory exists as a static artefact whose integrity may fade through neglect or age, yet never fundamentally alters simply by being consulted.\" Distractor vii specifically describes twentieth-century neuroscientific consolidation theory in Paragraph B, whereas Paragraph A frames the broader cultural and historical archival metaphor."
+            },
+            {
+              "number": 28,
+              "prompt": "Paragraph B",
+              "acceptedAnswers": ["vii"],
+              "evidenceParagraph": "B",
+              "explanation": "Paragraph B states: \"orthodoxy held that consolidation was a one-way threshold: thereafter, mature memories were effectively hard-wired, immune to pharmacological interference and unchanged by routine retrieval.\" Distractor i describes the 2000 experiment that overturned this view in Paragraph C."
+            },
+            {
+              "number": 29,
+              "prompt": "Paragraph C",
+              "acceptedAnswers": ["i"],
+              "evidenceParagraph": "C",
+              "explanation": "Paragraph C states: \"Crucially, the drug had no effect unless the memory had just been reactivated. Retrieval, it appeared, temporarily unlocked the vault, returning a consolidated memory to a labile state...\" Distractor v contradicts Paragraph C, which highlights a landmark positive result rather than a failed replication."
+            },
+            {
+              "number": 30,
+              "prompt": "Paragraph D",
+              "acceptedAnswers": ["vi"],
+              "evidenceParagraph": "D",
+              "explanation": "Paragraph D states: \"Reactivation alone does not invariably precipitate destabilisation; rather, entry into the reconsolidation window obeys stringent boundary conditions... Only when surprising divergence signals incomplete accuracy does the memory soften...\" Distractor iv covers the evolutionary explanation in Paragraph E, not the trigger conditions."
+            },
+            {
+              "number": 31,
+              "prompt": "Paragraph E",
+              "acceptedAnswers": ["iv"],
+              "evidenceParagraph": "E",
+              "explanation": "Paragraph E states: \"Photographic fidelity is sacrificed precisely so that behavioural models remain calibrated to an unpredictable world.\" Distractor iii refers to the archival view in Paragraph A, and distractor viii mentions sleep deprivation, which does not appear anywhere in the passage."
+            },
+            {
+              "number": 32,
+              "prompt": "Paragraph F",
+              "acceptedAnswers": ["ii"],
+              "evidenceParagraph": "F",
+              "explanation": "Paragraph F states: \"The clinical ramifications of inducible lability are tantalising yet ethically fraught... bioethicists debate whether attenuating painful memories risks blunting moral remorse, distorting personal authenticity, or eroding empathy...\" Distractor v overstates failure in human trials, whereas the passage states preliminary trials hint at therapeutic promise."
+            }
+          ]
+        },
+        {
+          "id": "t8-p3-g2",
+          "questionRange": {
+            "start": 33,
+            "end": 36
+          },
+          "type": "matching_information",
+          "title": "Questions 33–36: Matching Information",
+          "instructions": "Reading Passage 3 has eight paragraphs, A–H. Which paragraph contains the following information? Write the correct letter, A–H, in boxes 33–36. NB You may use any letter more than once.",
+          "allowReuseOptions": true,
+          "sharedOptions": [
+            { "key": "A", "text": "Paragraph A" },
+            { "key": "B", "text": "Paragraph B" },
+            { "key": "C", "text": "Paragraph C" },
+            { "key": "D", "text": "Paragraph D" },
+            { "key": "E", "text": "Paragraph E" },
+            { "key": "F", "text": "Paragraph F" },
+            { "key": "G", "text": "Paragraph G" },
+            { "key": "H", "text": "Paragraph H" }
+          ],
+          "questions": [
+            {
+              "number": 33,
+              "prompt": "A specific cognitive mismatch that triggers memory updating rather than leaving a trace unchanged.",
+              "acceptedAnswers": ["D"],
+              "evidenceParagraph": "D",
+              "explanation": "Paragraph D states: \"Even more decisive, neuroscientists discovered, is the presence of prediction error—a measurable discrepancy between what an organism expects upon encountering a cue and what actually transpires.\" Distractor C describes the anisomycin shock experiment without identifying prediction error."
+            },
+            {
+              "number": 34,
+              "prompt": "Concerns that dampening emotional memories could weaken a person’s moral conscience or identity.",
+              "acceptedAnswers": ["F"],
+              "evidenceParagraph": "F",
+              "explanation": "Paragraph F states: \"bioethicists debate whether attenuating painful memories risks blunting moral remorse, distorting personal authenticity, or eroding empathy derived from endured hardship.\" Distractor G discusses courtroom eyewitnesses rather than therapeutic identity concerns."
+            },
+            {
+              "number": 35,
+              "prompt": "An explanation of why confident eyewitness accounts can be silently reshaped by repeated questioning.",
+              "acceptedAnswers": ["G"],
+              "evidenceParagraph": "G",
+              "explanation": "Paragraph G states: \"When a witness repeatedly retrieves a fleeting encounter under leading cues, each destabilisation invites extraneous details to fuse seamlessly with the original representation. Consequently, subjective confidence correlates poorly with historical precision.\" Distractor A mentions legal conventions generally without explaining suggestive questioning."
+            },
+            {
+              "number": 36,
+              "prompt": "An analogy comparing the malleability of memory to a navigational instrument adjusting to movement.",
+              "acceptedAnswers": ["H"],
+              "evidenceParagraph": "H",
+              "explanation": "Paragraph H states: \"Calling memory unreliable because it edits itself is akin to faulting a compass for shifting as a traveller turns.\" Distractor A uses analogies of wax tablets, filing cabinets, and hard drives to illustrate static storage, not dynamic navigation."
+            }
+          ]
+        },
+        {
+          "id": "t8-p3-g3",
+          "questionRange": {
+            "start": 37,
+            "end": 40
+          },
+          "type": "yes_no_not_given",
+          "title": "Questions 37–40: Yes / No / Not Given",
+          "instructions": "Do the following statements agree with the claims of the writer in Reading Passage 3? In boxes 37–40, select: YES if the statement agrees with the claims of the writer; NO if the statement contradicts the claims of the writer; NOT GIVEN if it is impossible to say what the writer thinks about this.",
+          "questions": [
+            {
+              "number": 37,
+              "prompt": "The writer regards memory’s tendency to revise itself as primarily a design failure.",
+              "acceptedAnswers": ["NO"],
+              "evidenceParagraph": "H",
+              "explanation": "Paragraph H explicitly rejects this view: \"Calling memory unreliable because it edits itself is akin to faulting a compass for shifting as a traveller turns. Evolution did not craft the brain to preserve pristine monuments to bygone events; it engineered an economical, future-oriented editor...\" Answering YES misreads Paragraph E’s opening rhetorical question ('looks like an alarming engineering defect'), which the passage immediately dismantles."
+            },
+            {
+              "number": 38,
+              "prompt": "Propranolol has completely eliminated traumatic flashbacks in the majority of PTSD patients.",
+              "acceptedAnswers": ["NOT GIVEN"],
+              "evidenceParagraph": "F",
+              "explanation": "Paragraph F states only that researchers \"have explored administering beta-blockers such as propranolol during controlled reactivation... hoping to dampen the emotional surge\" and that \"preliminary trials hint at therapeutic promise.\" It never claims the drug has completely eliminated flashbacks in most patients."
+            },
+            {
+              "number": 39,
+              "prompt": "Twentieth-century consolidation orthodoxy held that mature memories remained unaltered when recalled.",
+              "acceptedAnswers": ["YES"],
+              "evidenceParagraph": "B",
+              "explanation": "Paragraph B states: \"Once this maturation concluded, orthodoxy held that consolidation was a one-way threshold: thereafter, mature memories were effectively hard-wired, immune to pharmacological interference and unchanged by routine retrieval.\" Distractor NO confuses the older orthodoxy with Nader’s later 2000 findings in Paragraph C."
+            },
+            {
+              "number": 40,
+              "prompt": "Simply recalling a memory guarantees that it will become susceptible to structural editing.",
+              "acceptedAnswers": ["NO"],
+              "evidenceParagraph": "D",
+              "explanation": "Paragraph D directly contradicts this: \"Reactivation alone does not invariably precipitate destabilisation; rather, entry into the reconsolidation window obeys stringent boundary conditions... When reality mirrors expectation precisely, the brain treats the trace as already adequate and bypasses destabilisation.\""
             }
           ]
         }

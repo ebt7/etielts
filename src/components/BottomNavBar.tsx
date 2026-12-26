@@ -79,7 +79,7 @@ export function BottomNavBar({
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => onSelectPart(partNum)}
-                className={`px-3 py-1.5 text-xs font-semibold border cursor-pointer whitespace-nowrap transition-colors ${
+                className={`px-3 py-1.5 text-xs font-semibold border cursor-pointer whitespace-nowrap ${
                   isSelected
                     ? `${palette.activeTabBg} ${palette.activeTabText} ${palette.accentBorder}`
                     : `${palette.surfaceBg} ${palette.border} ${palette.optionHover}`
@@ -161,20 +161,22 @@ export function BottomNavBar({
               data-question-palette-item={num}
               data-answered={answered ? 'true' : 'false'}
               data-flagged={flagged ? 'true' : 'false'}
+              data-current={isCurrent ? 'true' : 'false'}
+              aria-current={isCurrent ? 'step' : undefined}
               aria-label={`Question ${num}${answered ? ', answered' : ', unanswered'}${
                 flagged ? ', flagged for review' : ''
               }`}
-              className={`relative w-7 h-7 shrink-0 text-[11px] font-bold font-timer border flex items-center justify-center cursor-pointer transition-colors ${
+              className={`relative w-7 h-7 shrink-0 text-[11px] font-bold font-timer border flex items-center justify-center cursor-pointer ${
                 answered ? palette.paletteAnswered : palette.paletteUnanswered
-              } ${isCurrent ? palette.paletteActiveRing : ''} ${
-                flagged ? 'border-amber-500' : ''
+              } ${flagged ? 'rounded-full border-amber-500 border-2' : ''} ${
+                isCurrent ? palette.paletteActiveRing : ''
               }`}
             >
               <span>{num}</span>
               {flagged && (
                 <span
                   aria-hidden="true"
-                  className={`absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full border border-white ${palette.reviewBadgeBg}`}
+                  className={`absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border border-white ${palette.reviewBadgeBg}`}
                 />
               )}
             </button>

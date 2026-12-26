@@ -1,10 +1,16 @@
 import type {
   HighlightRange,
+  QuestionGroup,
   QuestionResult,
   ReadingQuestion,
   ReadingTest,
   ScoreSummary,
 } from '../types/ielts';
+import {
+  formatAnswerWithOptionLabel,
+  getClusterSelectedLetters,
+  getMultiSelectClusters,
+} from './readingInteractions';
 
 export function formatCountdown(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds));
@@ -70,6 +76,117 @@ export function convertRawScoreToBand(rawScore: number, maxScore: number): numbe
   return scaled > 0 ? 2.0 : 0;
 }
 
+function gradeGroupQuestions(
+  group: QuestionGroup,
+  partNumber: 1 | 2 | 3,
+  answers: Record<number, string>
+): QuestionResult[] {
+  const clusters = getMultiSelectClusters(group);
+
+  // Order-independent grading for IELTS multi-select ("Choose TWO/THREE letters") clusters
+  if (clusters && clusters.some((c) => c.questionNumbers.length > 1)) {
+    const results: QuestionResult[] = [];
+    for (const cluster of clusters) {
+      if (cluster.questionNumbers.length > 1) {
+        const selected = getClusterSelectedLetters(answers, cluster);
+        const expectedPool = cluster.questions.map((q) =>
+          normalizeAnswerText(q.acceptedAnswers[0] ?? '')
+        );
+        const remainingExpected = new Set(expectedPool.filter(Boolean));
+        const clusterExpectedDisplay = cluster.questions
+          .map((q) => q.acceptedAnswers[0])
+          .filter(Boolean)
+          .join(', ');
+
+        cluster.questions.forEach((q, idx) => {
+          const isUnkeyed = Boolean(q.answerKeyMissingInSource);
+          const slotLetter = selected[idx] ?? '';
+          const normLetter = normalizeAnswerText(slotLetter);
+          let isCorrect = false;
+          if (!isUnkeyed && normLetter && remainingExpected.has(normLetter)) {
+            isCorrect = true;
+            remainingExpected.delete(normLetter);
+          }
+
+          results.push({
+            questionNumber: q.number,
+            partNumber,
+            questionType: 'multiple_choice_multi',
+            prompt: q.prompt,
+            userAnswer: slotLetter,
+            userAnswerDisplay: slotLetter || undefined,
+            acceptedAnswers: q.acceptedAnswers,
+            acceptedAnswerDisplay: clusterExpectedDisplay
+              ? `${q.acceptedAnswers.join(' / ')} (any order from: ${clusterExpectedDisplay})`
+              : undefined,
+            answerKeyMissingInSource: isUnkeyed || undefined,
+            isCorrect,
+            explanation: q.explanation,
+            evidenceParagraph: q.evidenceParagraph,
+          });
+        });
+      } else {
+        const q = cluster.questions[0];
+        const isUnkeyed = Boolean(q.answerKeyMissingInSource);
+        const userAnswer = (answers[q.number] ?? '').trim();
+        const userSet = new Set(
+          userAnswer
+            .split(',')
+            .map((s) => normalizeAnswerText(s))
+            .filter(Boolean)
+        );
+        const expectedSet = new Set(
+          q.acceptedAnswers.map((a) => normalizeAnswerText(a)).filter(Boolean)
+        );
+        const isCorrect =
+          !isUnkeyed &&
+          userSet.size === expectedSet.size &&
+          expectedSet.size > 0 &&
+          Array.from(expectedSet).every((ans) => userSet.has(ans));
+
+        results.push({
+          questionNumber: q.number,
+          partNumber,
+          questionType: 'multiple_choice_multi',
+          prompt: q.prompt,
+          userAnswer,
+          acceptedAnswers: q.acceptedAnswers,
+          answerKeyMissingInSource: isUnkeyed || undefined,
+          isCorrect,
+          explanation: q.explanation,
+          evidenceParagraph: q.evidenceParagraph,
+        });
+      }
+    }
+    return results;
+  }
+
+  return group.questions.map((q) => {
+    const isUnkeyed = Boolean(q.answerKeyMissingInSource);
+    const userAnswer = (answers[q.number] ?? '').trim();
+    const isCorrect = isUnkeyed ? false : evaluateQuestion(q, userAnswer);
+    const userDisplay = formatAnswerWithOptionLabel(group, q, userAnswer);
+    const acceptedDisplay = q.acceptedAnswers
+      .map((a) => formatAnswerWithOptionLabel(group, q, a))
+      .join(' / ');
+
+    return {
+      questionNumber: q.number,
+      partNumber,
+      questionType: group.type,
+      prompt: q.prompt,
+      userAnswer,
+      userAnswerDisplay: userDisplay || undefined,
+      acceptedAnswers: q.acceptedAnswers,
+      acceptedAnswerDisplay: acceptedDisplay || undefined,
+      answerKeyMissingInSource: isUnkeyed || undefined,
+      isCorrect,
+      explanation: q.explanation,
+      evidenceParagraph: q.evidenceParagraph,
+    };
+  });
+}
+
 export function calculateReadingScore(
   test: ReadingTest,
   answers: Record<number, string>
@@ -85,29 +202,17 @@ export function calculateReadingScore(
 
   for (const passage of test.passages) {
     for (const group of passage.questionGroups) {
-      for (const q of group.questions) {
-        const isUnkeyed = Boolean(q.answerKeyMissingInSource);
-        const userAnswer = answers[q.number] ?? '';
-        const isCorrect = isUnkeyed ? false : evaluateQuestion(q, userAnswer);
-        if (!isUnkeyed) {
+      const groupResults = gradeGroupQuestions(group, passage.partNumber, answers);
+      for (const res of groupResults) {
+        if (!res.answerKeyMissingInSource) {
           maxScore += 1;
           partScores[passage.partNumber].total += 1;
-          if (isCorrect) {
+          if (res.isCorrect) {
             rawScore += 1;
             partScores[passage.partNumber].correct += 1;
           }
         }
-        breakdown.push({
-          questionNumber: q.number,
-          partNumber: passage.partNumber,
-          prompt: q.prompt,
-          userAnswer: userAnswer.trim(),
-          acceptedAnswers: q.acceptedAnswers,
-          answerKeyMissingInSource: isUnkeyed || undefined,
-          isCorrect,
-          explanation: q.explanation,
-          evidenceParagraph: q.evidenceParagraph,
-        });
+        breakdown.push(res);
       }
     }
   }
@@ -149,6 +254,9 @@ export function mergeOrAddHighlight(
       paragraphId: candidate.paragraphId,
       startOffset: start,
       endOffset: end,
+      noteId: candidate.noteId,
+      pane: candidate.pane,
+      partNumber: candidate.partNumber,
     },
   ].sort((a, b) => a.startOffset - b.startOffset);
 
@@ -157,6 +265,15 @@ export function mergeOrAddHighlight(
     const prev = merged[merged.length - 1];
     if (prev && item.startOffset <= prev.endOffset) {
       prev.endOffset = Math.max(prev.endOffset, item.endOffset);
+      if (item.noteId && !prev.noteId) {
+        prev.noteId = item.noteId;
+      }
+      if (item.pane && !prev.pane) {
+        prev.pane = item.pane;
+      }
+      if (item.partNumber && !prev.partNumber) {
+        prev.partNumber = item.partNumber;
+      }
     } else {
       merged.push({ ...item });
     }
@@ -185,20 +302,28 @@ export function clearHighlightsInRange(
       result.push(h);
       continue;
     }
-    if (h.startOffset < start) {
+    const hasLeft = h.startOffset < start;
+    const hasRight = h.endOffset > end;
+    if (hasLeft) {
       result.push({
         id: `${h.id}-L`,
         paragraphId,
         startOffset: h.startOffset,
         endOffset: start,
+        noteId: h.noteId,
+        pane: h.pane,
+        partNumber: h.partNumber,
       });
     }
-    if (h.endOffset > end) {
+    if (hasRight) {
       result.push({
         id: `${h.id}-R`,
         paragraphId,
         startOffset: end,
         endOffset: h.endOffset,
+        noteId: !hasLeft ? h.noteId : undefined,
+        pane: h.pane,
+        partNumber: h.partNumber,
       });
     }
   }

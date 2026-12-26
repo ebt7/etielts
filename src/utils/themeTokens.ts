@@ -108,7 +108,7 @@ export const THEME_PALETTES: Record<ContrastTheme, ThemePalette> = {
     inputBg: 'bg-[#121100]',
     inputBorder: 'border-yellow-500 focus:border-yellow-300',
     inputText: 'text-[#FEF08A]',
-    highlightBg: 'bg-white',
+    highlightBg: 'bg-[#FDE047] ring-1 ring-white/70',
     highlightText: 'text-black',
     optionHover: 'hover:bg-[#1C1A00]',
     optionSelectedBg: 'bg-[#262300]',

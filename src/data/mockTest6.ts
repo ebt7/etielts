@@ -5,12 +5,12 @@ export const MOCK_TEST_6: ReadingTest = {
   module: 'reading',
   variant: 'academic',
   title: 'IELTS Reading Mock Test 6',
-  sourceLabel: 'Passage.pdf (Passages 16–17)',
+  sourceLabel: 'Passage.pdf (Passages 16–17) + Academic Part 3',
   status: 'published',
-  durationMinutes: 40,
-  totalQuestions: 26,
+  durationMinutes: 60,
+  totalQuestions: 40,
   createdAt: '2026-12-13T00:00:00.000Z',
-  updatedAt: '2026-12-13T00:00:00.000Z',
+  updatedAt: '2026-12-25T04:50:00.000Z',
   passages: [
     {
       id: 't6-passage-1',
@@ -425,6 +425,285 @@ export const MOCK_TEST_6: ReadingTest = {
               prompt: 'Shoemakers, known as ___',
               acceptedAnswers: ['cordwainers'],
               evidenceParagraph: 'E',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: 't6-passage-3',
+      partNumber: 3,
+      title: 'The Architecture of Scientific Paradigms',
+      subtitle:
+        'How philosophers of science dismantled the myth of linear discovery and reframed objectivity as a disciplined, communal enterprise.',
+      rubric:
+        'You should spend about 20 minutes on Questions 27–40, which are based on Reading Passage 3 below.',
+      paragraphs: [
+        {
+          id: 't6-p3-a',
+          label: 'A',
+          text: 'For much of the modern era, scientific inquiry was popularly portrayed as a serene, cumulative ascent toward truth. Rooted in Enlightenment empiricism, this textbook narrative depicted researchers as disinterested observers collecting unproblematic facts, formulating inductive generalisations, and gradually replacing ignorance with certainty. Errors and discarded theories were dismissed as unfortunate detours along an otherwise linear corridor of discovery. Yet such retrospective tidiness conceals a far more turbulent reality. When historians began inspecting laboratory notebooks, heated correspondence, and contested experiments rather than sanitised summaries, they encountered a discipline propelled as much by conceptual ruptures, stubborn allegiances, and competing frameworks as by neutral measurement. Understanding science therefore demands grappling with the fragile human practices beneath its formal conclusions.',
+        },
+        {
+          id: 't6-p3-b',
+          label: 'B',
+          text: 'An early and decisive rupture with classical inductivism came from the Austrian-British philosopher Karl Popper, who argued that no finite catalogue of confirming observations can logically prove a universal law. Observing ten thousand white swans cannot establish that every swan is white, yet a single black specimen overturns the claim immediately. Seeking a rigorous demarcation criterion to distinguish genuine science from pseudoscience, Popper proposed falsifiability: a theory earns scientific status only insofar as it exposes itself to conceivable empirical refutation. Under this austere ideal of conjecture and refutation, confirmation is cheap; lasting intellectual integrity lies in subjecting audacious hypotheses to the severest tests available, discarding them whenever nature refuses to comply. Theories insulated against possible failure, however comforting, forfeit their scientific credentials.',
+        },
+        {
+          id: 't6-p3-c',
+          label: 'C',
+          text: 'Despite the elegance of Popper’s prescription, the physicist-turned-historian Thomas Kuhn maintained that working scientists seldom behave as perpetual sceptics eagerly dismantling their own theories. In his landmark monograph The Structure of Scientific Revolutions, Kuhn contended that mature disciplines spend prolonged intervals practising “normal science”—a disciplined, puzzle-solving routine conducted within an authoritative framework of shared assumptions, instruments, and exemplars he termed a paradigm. Rather than abandoning a theory upon encountering a single discrepancy, practitioners typically attribute anomalies to experimental noise, faulty calibration, or incomplete calculation. Only when persistent, consequential anomalies proliferate beyond repair does collective confidence erode into crisis, opening the way for a radical conceptual replacement known as a paradigm shift.',
+        },
+        {
+          id: 't6-p3-d',
+          label: 'D',
+          text: 'The most provocative strand of Kuhn’s account was his doctrine of incommensurability. When one paradigm supersedes another—as Einsteinian relativity displaced Newtonian mechanics—the shift is not merely additive, nor does it simply refine existing measurements. Fundamental terms such as mass, space, and time acquire altered meanings, reshaping what researchers deem worthy of investigation and even which standards count as satisfactory explanation. Because no fully neutral, theory-independent tribunal exists to adjudicate between rival worlds, Kuhn suggested that paradigm choice bears an uncomfortable resemblance to a perceptual gestalt switch. Critics swiftly charged that this reasoning veered dangerously close to epistemic relativism, threatening to reduce rational progress to shifting consensus rather than genuine approximation to objective reality.',
+        },
+        {
+          id: 't6-p3-e',
+          label: 'E',
+          text: 'Unwilling to concede science either to Popper’s inflexible austerity or to what he perceived as Kuhn’s psychological mob rule, the Hungarian philosopher Imre Lakatos formulated the methodology of scientific research programmes. Instead of evaluating isolated hypotheses, Lakatos analysed evolving families of theories organised around two concentric layers: a tenacious “hard core” of foundational axioms insulated by methodological decree, and a malleable “protective belt” of auxiliary hypotheses that researchers routinely adjust to absorb awkward evidence. Crucially, Lakatos argued that rational comparison remains attainable by tracking trajectories over time. A programme is deemed progressive when its modifications predict novel, previously unsuspected phenomena, whereas it is degenerating when adjustments become purely defensive ad hoc repairs crafted solely to rescue failing commitments.',
+        },
+        {
+          id: 't6-p3-f',
+          label: 'F',
+          text: 'Even this flexible compromise proved too constricting for Paul Feyerabend, whose epistemological anarchism deliberately scandalised orthodox methodologists. Drawing extensively on Galileo’s advocacy of heliocentrism, Feyerabend observed that the empirical instruments and optical arguments available in the seventeenth century were initially insufficient—and often contradicted the prevailing observations of the age. Had Galileo faithfully obeyed any rigid rulebook derived from Popper or Lakatos, Feyerabend contended, his revolutionary cosmology would have been strangled at birth. Summarising his historical verdict with the notorious slogan “anything goes,” Feyerabend was not endorsing intellectual laziness, but insisting that methodological pluralism—the coexistence of rival, even incompatible perspectives—is indispensable to sustaining genuine conceptual innovation across unpredictable historical moments.',
+        },
+        {
+          id: 't6-p3-g',
+          label: 'G',
+          text: 'More recently, scholars working in social epistemology have moved beyond both heroic individualism and methodological nihilism by reframing objectivity as a collective accomplishment. Philosopher Helen Longino argues that individual investigators invariably harbour unspoken background assumptions shaped by disciplinary training, funding priorities, and cultural location. Rather than pretending such presuppositions can be purged through solitary detachment, robust reliability emerges when scientific communities institutionalise rigorous criticism: recognised venues for dissent, shared evaluative standards, responsive revision of consensus, and equitable participation across diverse viewpoints. On this view, a hypothesis achieves epistemic warrant not because its author stands outside human interests, but because it has survived systematic scrutiny from peers who bring distinct vantage points to bear on contested claims.',
+        },
+        {
+          id: 't6-p3-h',
+          label: 'H',
+          text: 'Taken together, these debates dismantle two equally seductive caricatures: the naive triumphalism that imagines science marching effortlessly from fact to fact, and the cynical relativism that reduces every claim to mere power or fashion. Scientific authority neither rests on an infallible algorithm nor collapses when historical contingency comes into view. Instead, its enduring power derives from a precarious institutional architecture—one that permits researchers to commit deeply enough to explore ambitious frameworks, yet embeds sufficient friction, dissent, and empirical accountability to force abandonment when reality pushes back. Progress, if we retain the term, is less a straight road than a fiercely negotiated map continuously redrawn by fallible communities.',
+        },
+      ],
+      questionGroups: [
+        {
+          id: 't6-p3-g1',
+          questionRange: { start: 27, end: 32 },
+          type: 'matching_headings',
+          title: 'Questions 27–32: Matching Headings',
+          instructions:
+            'Reading Passage 3 has eight paragraphs, A–H. Choose the correct heading for Paragraphs A–F from the list of headings below. Write the correct number, i–ix, in boxes 27–32.',
+          sharedOptions: [
+            {
+              key: 'i',
+              text: 'Why strict compliance with universal rules can impede breakthroughs',
+            },
+            {
+              key: 'ii',
+              text: 'Reconciling theoretical persistence with rational evaluation',
+            },
+            {
+              key: 'iii',
+              text: 'Testing claims through potential disproof rather than accumulation',
+            },
+            {
+              key: 'iv',
+              text: 'The social foundations of neutrality in modern funding bodies',
+            },
+            {
+              key: 'v',
+              text: 'How textbooks obscure the contested reality of scientific history',
+            },
+            {
+              key: 'vi',
+              text: 'Conceptual shifts that resist neutral adjudication between rivals',
+            },
+            {
+              key: 'vii',
+              text: 'Why routine problem-solving dominates periods between crises',
+            },
+            {
+              key: 'viii',
+              text: 'The mathematical superiority of Bayesian statistical inference',
+            },
+            {
+              key: 'ix',
+              text: 'Why empirical observation eventually eliminates all ambiguity',
+            },
+          ],
+          questions: [
+            {
+              number: 27,
+              prompt: 'Paragraph A',
+              acceptedAnswers: ['v'],
+              evidenceParagraph: 'A',
+              explanation:
+                'Paragraph A states: "Yet such retrospective tidiness conceals a far more turbulent reality. When historians began inspecting laboratory notebooks, heated correspondence, and contested experiments rather than sanitised summaries..." Distractor ix contradicts Paragraph A, which rejects the idea of neutral, unproblematic accumulation; distractor iv belongs to Paragraph G.',
+            },
+            {
+              number: 28,
+              prompt: 'Paragraph B',
+              acceptedAnswers: ['iii'],
+              evidenceParagraph: 'B',
+              explanation:
+                'Paragraph B states: "Popper proposed falsifiability: a theory earns scientific status only insofar as it exposes itself to conceivable empirical refutation." Distractor viii is never discussed in the passage, and distractor ix misrepresents Popper’s claim that finite confirmations cannot prove a universal law.',
+            },
+            {
+              number: 29,
+              prompt: 'Paragraph C',
+              acceptedAnswers: ['vii'],
+              evidenceParagraph: 'C',
+              explanation:
+                'Paragraph C states: "mature disciplines spend prolonged intervals practising ‘normal science’—a disciplined, puzzle-solving routine conducted within an authoritative framework..." Distractor vi focuses on Kuhn’s next idea (incommensurability in Paragraph D), not the routine phase of normal science.',
+            },
+            {
+              number: 30,
+              prompt: 'Paragraph D',
+              acceptedAnswers: ['vi'],
+              evidenceParagraph: 'D',
+              explanation:
+                'Paragraph D states: "Because no fully neutral, theory-independent tribunal exists to adjudicate between rival worlds, Kuhn suggested that paradigm choice bears an uncomfortable resemblance to a perceptual gestalt switch." Distractor vii describes normal science in Paragraph C, while distractor ii summarises Lakatos’s compromise in Paragraph E.',
+            },
+            {
+              number: 31,
+              prompt: 'Paragraph E',
+              acceptedAnswers: ['ii'],
+              evidenceParagraph: 'E',
+              explanation:
+                'Paragraph E states: "Unwilling to concede science either to Popper’s inflexible austerity or to what he perceived as Kuhn’s psychological mob rule... Lakatos argued that rational comparison remains attainable by tracking trajectories over time." Distractor i refers to Feyerabend in Paragraph F, not Lakatos’s structured evaluation of research programmes.',
+            },
+            {
+              number: 32,
+              prompt: 'Paragraph F',
+              acceptedAnswers: ['i'],
+              evidenceParagraph: 'F',
+              explanation:
+                'Paragraph F states: "Had Galileo faithfully obeyed any rigid rulebook derived from Popper or Lakatos, Feyerabend contended, his revolutionary cosmology would have been strangled at birth." Distractor ii belongs to Lakatos in Paragraph E, and distractor viii is an unmentioned distractor.',
+            },
+          ],
+        },
+        {
+          id: 't6-p3-g2',
+          questionRange: { start: 33, end: 36 },
+          type: 'matching_features',
+          title: 'Questions 33–36: Matching Features',
+          instructions:
+            'Look at the following statements (Questions 33–36) and the list of philosophers of science below. Match each statement with the correct philosopher, A, B, C or D.',
+          allowReuseOptions: false,
+          sharedOptions: [
+            { key: 'A', text: 'Thomas Kuhn' },
+            { key: 'B', text: 'Karl Popper' },
+            { key: 'C', text: 'Imre Lakatos' },
+            { key: 'D', text: 'Paul Feyerabend' },
+          ],
+          questions: [
+            {
+              number: 33,
+              prompt:
+                'Scientists rationally maintain core assumptions while adapting secondary hypotheses to account for unexpected findings.',
+              acceptedAnswers: ['C'],
+              evidenceParagraph: 'E',
+              explanation:
+                'Paragraph E states: "a tenacious ‘hard core’ of foundational axioms insulated by methodological decree, and a malleable ‘protective belt’ of auxiliary hypotheses that researchers routinely adjust to absorb awkward evidence." Distractor A (Kuhn) attributes anomaly retention to paradigm psychology rather than a concentric core/belt evaluation model; distractor B (Popper) calls for discarding refuted hypotheses.',
+            },
+            {
+              number: 34,
+              prompt:
+                'Competing theoretical frameworks can alter the very meaning of basic concepts, making strictly neutral comparisons impossible.',
+              acceptedAnswers: ['A'],
+              evidenceParagraph: 'D',
+              explanation:
+                'Paragraph D states: "Fundamental terms such as mass, space, and time acquire altered meanings... Because no fully neutral, theory-independent tribunal exists to adjudicate between rival worlds..." Distractor D (Feyerabend) stresses methodological pluralism and Galileo’s rule-breaking rather than semantic shifts between Newtonian and Einsteinian terms.',
+            },
+            {
+              number: 35,
+              prompt:
+                'Historical innovation required tolerating incompatible approaches that defied prevailing evidentiary standards.',
+              acceptedAnswers: ['D'],
+              evidenceParagraph: 'F',
+              explanation:
+                'Paragraph F states: "insisting that methodological pluralism—the coexistence of rival, even incompatible perspectives—is indispensable to sustaining genuine conceptual innovation." Distractor C (Lakatos) explicitly attempted to supply a rational appraisal standard rather than arguing for "anything goes" pluralism.',
+            },
+            {
+              number: 36,
+              prompt:
+                'Scientific legitimacy depends on formulating claims vulnerable to decisive empirical disproof.',
+              acceptedAnswers: ['B'],
+              evidenceParagraph: 'B',
+              explanation:
+                'Paragraph B states: "Popper proposed falsifiability: a theory earns scientific status only insofar as it exposes itself to conceivable empirical refutation." Distractor A (Kuhn) explicitly challenged this depiction, noting scientists rarely abandon frameworks upon encountering a single discrepancy.',
+            },
+          ],
+        },
+        {
+          id: 't6-p3-g3',
+          questionRange: { start: 37, end: 40 },
+          type: 'matching_sentence_endings',
+          title: 'Questions 37–40: Matching Sentence Endings',
+          instructions:
+            'Complete each sentence with the correct ending, A–G, below. Drag an ending into each box (or click an ending, then click a slot).',
+          allowReuseOptions: false,
+          sharedOptions: [
+            {
+              key: 'A',
+              text: 'when they generate successful predictions of previously unobserved phenomena.',
+            },
+            {
+              key: 'B',
+              text: 'because individual scientists can purge personal assumptions through solitary reflection.',
+            },
+            {
+              key: 'C',
+              text: 'not through complete detachment, but through institutionalised scrutiny by diverse peers.',
+            },
+            {
+              key: 'D',
+              text: 'because consensus alone proves that a discipline has reached permanent truth.',
+            },
+            {
+              key: 'E',
+              text: 'which left critics warning that theory choice could resemble non-rational conversion.',
+            },
+            {
+              key: 'F',
+              text: 'by combining an unwavering commitment to frameworks with mechanisms that allow their rejection.',
+            },
+            {
+              key: 'G',
+              text: 'only after all prior experimental instruments have been universally discarded.',
+            },
+          ],
+          questions: [
+            {
+              number: 37,
+              prompt:
+                'Kuhn compared transitions between rival paradigms to a gestalt switch,',
+              acceptedAnswers: ['E'],
+              evidenceParagraph: 'D',
+              explanation:
+                'Paragraph D states: "Kuhn suggested that paradigm choice bears an uncomfortable resemblance to a perceptual gestalt switch. Critics swiftly charged that this reasoning veered dangerously close to epistemic relativism..." Distractor D reverses the critics’ warning by treating consensus as permanent truth, and distractor G exaggerates instrument replacement.',
+            },
+            {
+              number: 38,
+              prompt:
+                'According to Lakatos, evolving research programmes qualify as progressive',
+              acceptedAnswers: ['A'],
+              evidenceParagraph: 'E',
+              explanation:
+                'Paragraph E states: "A programme is deemed progressive when its modifications predict novel, previously unsuspected phenomena, whereas it is degenerating when adjustments become purely defensive ad hoc repairs." Distractor F describes the concluding synthesis in Paragraph H, not Lakatos’s specific criterion for progressive programmes.',
+            },
+            {
+              number: 39,
+              prompt:
+                'In Helen Longino’s account, scientific hypotheses gain epistemic credibility',
+              acceptedAnswers: ['C'],
+              evidenceParagraph: 'G',
+              explanation:
+                'Paragraph G states: "a hypothesis achieves epistemic warrant not because its author stands outside human interests, but because it has survived systematic scrutiny from peers who bring distinct vantage points." Distractor B directly contradicts Longino, who explicitly rejects pretending presuppositions "can be purged through solitary detachment."',
+            },
+            {
+              number: 40,
+              prompt:
+                'The writer concludes that science maintains its enduring authority',
+              acceptedAnswers: ['F'],
+              evidenceParagraph: 'H',
+              explanation:
+                'Paragraph H states: "its enduring power derives from a precarious institutional architecture—one that permits researchers to commit deeply enough to explore ambitious frameworks, yet embeds sufficient friction, dissent, and empirical accountability to force abandonment when reality pushes back." Distractor D contradicts the writer’s rejection of naive triumphalism, and distractor B contradicts both Longino and Paragraph H.',
             },
           ],
         },

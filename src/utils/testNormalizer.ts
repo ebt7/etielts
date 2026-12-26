@@ -245,18 +245,35 @@ export function normalizeExtractedTest(
     id: baseId,
     module: 'speaking',
     variant,
+    testNumber:
+      typeof raw.testNumber === 'number' && Number.isFinite(raw.testNumber)
+        ? raw.testNumber
+        : undefined,
     title,
+    candidateHeader:
+      typeof raw.candidateHeader === 'string' && raw.candidateHeader.trim()
+        ? raw.candidateHeader.trim()
+        : undefined,
     sourceLabel,
     status,
     durationMinutes: Number(raw.durationMinutes) || 14,
     totalQuestions: 0,
     part1: {
       topic: String(p1Raw.topic ?? 'Personal & Everyday Topics').trim(),
+      topicGroups: Array.isArray(p1Raw.topicGroups)
+        ? (p1Raw.topicGroups as SpeakingTest['part1']['topicGroups'])
+        : undefined,
       questions: Array.isArray(p1Raw.questions)
         ? p1Raw.questions.map((q: Record<string, unknown>, idx: number) => ({
             id: typeof q.id === 'string' ? q.id : `sp-p1-${idx + 1}`,
+            topic: typeof q.topic === 'string' ? q.topic.trim() : undefined,
             text: String(q.text ?? '').trim(),
             sampleAnswer: q.sampleAnswer ? String(q.sampleAnswer) : undefined,
+            sampleAnswerSource:
+              q.sampleAnswerSource === 'pdf_v3' ||
+              q.sampleAnswerSource === 'ai_band9'
+                ? q.sampleAnswerSource
+                : undefined,
           }))
         : [],
     },
@@ -273,14 +290,28 @@ export function normalizeExtractedTest(
       sampleResponse: p2Raw.sampleResponse
         ? String(p2Raw.sampleResponse)
         : undefined,
+      sampleAnswerSource:
+        p2Raw.sampleAnswerSource === 'pdf_v3' ||
+        p2Raw.sampleAnswerSource === 'ai_band9'
+          ? p2Raw.sampleAnswerSource
+          : undefined,
     },
     part3: {
       topic: String(p3Raw.topic ?? 'Abstract Discussion').trim(),
+      topicGroups: Array.isArray(p3Raw.topicGroups)
+        ? (p3Raw.topicGroups as SpeakingTest['part3']['topicGroups'])
+        : undefined,
       questions: Array.isArray(p3Raw.questions)
         ? p3Raw.questions.map((q: Record<string, unknown>, idx: number) => ({
             id: typeof q.id === 'string' ? q.id : `sp-p3-${idx + 1}`,
+            topic: typeof q.topic === 'string' ? q.topic.trim() : undefined,
             text: String(q.text ?? '').trim(),
             sampleAnswer: q.sampleAnswer ? String(q.sampleAnswer) : undefined,
+            sampleAnswerSource:
+              q.sampleAnswerSource === 'pdf_v3' ||
+              q.sampleAnswerSource === 'ai_band9'
+                ? q.sampleAnswerSource
+                : undefined,
           }))
         : [],
     },
