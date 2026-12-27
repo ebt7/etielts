@@ -2,8 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { AlertCircle, Eye, EyeOff, Lock, X } from 'lucide-react';
 import type { ContrastTheme } from '../types/ielts';
 import {
-  setAdminAuthenticated,
-  verifyAdminPassword,
+  authenticateAdminSession,
+  getLockoutRemainingSeconds,
+  recordFailedAttempt,
 } from '../utils/adminAuth';
 import type { ThemePalette } from '../utils/themeTokens';
 
@@ -26,6 +27,9 @@ export function RestrictedAccessModal({
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
+  const [lockoutSeconds, setLockoutSeconds] = useState<number>(() =>
+    getLockoutRemainingSeconds()
+  );
 
   const isDarkContrast = contrast !== 'black-on-white';
 
@@ -35,8 +39,25 @@ export function RestrictedAccessModal({
       setShowPassword(false);
       setErrorMsg(null);
       setIsVerifying(false);
+    } else {
+      setLockoutSeconds(getLockoutRemainingSeconds());
     }
   }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || lockoutSeconds <= 0) return;
+    const interval = window.setInterval(() => {
+      setLockoutSeconds((prev) => {
+        if (prev <= 1) {
+          window.clearInterval(interval);
+          setErrorMsg(null);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [isOpen, lockoutSeconds]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -51,9 +72,11 @@ export function RestrictedAccessModal({
 
   if (!isOpen) return null;
 
+  const isLockedOut = lockoutSeconds > 0;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isVerifying) return;
+    if (isVerifying || isLockedOut) return;
 
     if (!password) {
       setErrorMsg('Incorrect password');
@@ -63,13 +86,26 @@ export function RestrictedAccessModal({
     setIsVerifying(true);
     setErrorMsg(null);
     try {
-      const ok = await verifyAdminPassword(password);
-      if (ok) {
-        setAdminAuthenticated();
+      const result = await authenticateAdminSession(password);
+      if (result.ok) {
         setPassword('');
         onUnlockSuccess();
+      } else if (result.retryAfterSeconds && result.retryAfterSeconds > 0) {
+        setLockoutSeconds(result.retryAfterSeconds);
+        setErrorMsg(
+          result.error ||
+            `Too many failed attempts. Please try again in ${result.retryAfterSeconds} seconds.`
+        );
       } else {
-        setErrorMsg('Incorrect password');
+        const attemptResult = recordFailedAttempt();
+        if (attemptResult.isLocked) {
+          setLockoutSeconds(attemptResult.remainingSeconds);
+          setErrorMsg(
+            `Too many failed attempts. Please try again in ${attemptResult.remainingSeconds} seconds.`
+          );
+        } else {
+          setErrorMsg(result.error || 'Incorrect password');
+        }
       }
     } catch {
       setErrorMsg('Incorrect password');
@@ -138,14 +174,27 @@ export function RestrictedAccessModal({
         </div>
 
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
-          {errorMsg && (
+          {(errorMsg || isLockedOut) && (
             <div
               role="alert"
               data-testid="restricted-access-error"
-              className="flex items-center gap-2 px-3 py-2 rounded-xl border border-rose-300 bg-rose-50 text-rose-700 text-xs font-semibold"
+              className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold ${
+                isLockedOut
+                  ? 'border-amber-300 bg-amber-50 text-amber-800'
+                  : 'border-rose-300 bg-rose-50 text-rose-700'
+              }`}
             >
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" aria-hidden="true" />
-              <span>{errorMsg}</span>
+              <AlertCircle
+                className={`w-4 h-4 shrink-0 ${
+                  isLockedOut ? 'text-amber-600' : 'text-rose-600'
+                }`}
+                aria-hidden="true"
+              />
+              <span>
+                {isLockedOut
+                  ? `Too many failed attempts. Try again in ${lockoutSeconds}s.`
+                  : errorMsg}
+              </span>
             </div>
           )}
 
@@ -163,14 +212,14 @@ export function RestrictedAccessModal({
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="current-password"
                 autoFocus
-                disabled={isVerifying}
+                disabled={isVerifying || isLockedOut}
                 value={password}
                 onChange={(e) => {
                   setPassword(e.target.value);
                   if (errorMsg) setErrorMsg(null);
                 }}
                 placeholder="Enter passcode"
-                className={`w-full pl-3.5 pr-10 py-2.5 rounded-xl border text-sm font-mono outline-hidden ${palette.inputBg} ${palette.inputBorder} ${palette.inputText}`}
+                className={`w-full pl-3.5 pr-10 py-2.5 rounded-xl border text-sm font-mono outline-hidden disabled:opacity-60 ${palette.inputBg} ${palette.inputBorder} ${palette.inputText}`}
               />
               <button
                 type="button"
@@ -203,14 +252,18 @@ export function RestrictedAccessModal({
             <button
               type="submit"
               data-testid="restricted-unlock-btn"
-              disabled={isVerifying}
+              disabled={isVerifying || isLockedOut}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 ${
                 isDarkContrast
                   ? palette.accentBg
                   : 'bg-[#0f766e] text-white hover:bg-[#0d9488]'
               }`}
             >
-              {isVerifying ? 'Checking...' : 'Unlock'}
+              {isVerifying
+                ? 'Checking...'
+                : isLockedOut
+                  ? `Locked (${lockoutSeconds}s)`
+                  : 'Unlock'}
             </button>
           </div>
         </form>

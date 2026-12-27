@@ -203,7 +203,7 @@ export function ShareBandCardModal({
                 {/* Top Certificate Badge */}
                 <div className="space-y-1">
                   <div className="inline-block px-2.5 py-0.5 rounded-md bg-[#f0fdfa] border border-[#0d9488]/50 text-[#0f766e] text-[9px] sm:text-[10px] font-bold tracking-wide uppercase">
-                    ET IELTS · Official Simulation Certificate
+                    ET IELTS · Simulation Certificate
                   </div>
                   <div className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#0d9488]">
                     IELTS {data.module} Module

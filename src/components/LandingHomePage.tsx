@@ -17,6 +17,9 @@ import {
 import type { AnyIELTSTest, ContrastTheme, IELTSModule } from '../types/ielts';
 import { t, type SupportedLanguage } from '../utils/i18n';
 import { DEFAULT_BRAND_ASSETS } from '../utils/storage';
+import { AnnouncementMarquee } from './AnnouncementMarquee';
+import { HeroFeatureShowcase } from './HeroFeatureShowcase';
+import { HeroGlobalNetworkBg } from './HeroGlobalNetworkBg';
 import { LandingBottomSections } from './LandingBottomSections';
 import { WeaknessHeatmapCard } from './WeaknessHeatmapCard';
 
@@ -34,6 +37,9 @@ interface LandingHomePageProps {
   onStartMockTest: () => void;
   onStartFullExam?: () => void;
   onOpenModule: (module: IELTSModule) => void;
+  onOpenToolsProgress?: () => void;
+  onOpenWeaknessHeatmap?: () => void;
+  onOpenBandDiff?: () => void;
   onOpenThoughtBridge?: () => void;
   onPracticeWeakness?: (testId: string) => void;
   onDiagnosticReset?: () => void;
@@ -54,6 +60,9 @@ export function LandingHomePage({
   onStartMockTest,
   onStartFullExam,
   onOpenModule,
+  onOpenToolsProgress,
+  onOpenWeaknessHeatmap,
+  onOpenBandDiff,
   onOpenThoughtBridge,
   onPracticeWeakness,
   onDiagnosticReset,
@@ -231,263 +240,215 @@ export function LandingHomePage({
       className={`flex-1 min-h-0 overflow-y-auto overflow-x-hidden cd-scroll ${pageSurface}`}
       data-testid="landing-home-page"
     >
-      {/* Hero Section (Redesigned World-Class SaaS Presentation) */}
+      {/* Premium Continuous Right-to-Left Announcement Marquee */}
+      <AnnouncementMarquee
+        contrast={contrast}
+        onOpenToolsProgress={onOpenToolsProgress}
+        onOpenWeaknessHeatmap={onOpenWeaknessHeatmap}
+        onOpenBandDiff={onOpenBandDiff}
+        onOpenThoughtBridge={onOpenThoughtBridge}
+      />
+
+      {/* Hero Section (Premium Mint × Emerald × Platinum White Global Network Map) */}
       <section
         className={`relative overflow-hidden ${
           isYellow
             ? 'bg-black'
             : isDark
-              ? 'bg-gradient-to-b from-[#090d11] via-[#0b1117] to-[#0c131a]'
-              : 'bg-gradient-to-b from-white via-[#fcfefe] to-[#f8fafc]'
+              ? 'bg-gradient-to-b from-[#090d11] via-[#0b1218] to-[#0c1419]'
+              : 'bg-gradient-to-b from-[#FAFCFC] via-[#F4FCFA] to-[#E7FAF5]'
         }`}
       >
-        {/* Subtle ambient radial glows & gently drifting background orbs */}
-        {!isYellow && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 overflow-hidden"
-          >
-            <div
-              className="absolute inset-0"
-              style={{
-                background: isDark
-                  ? 'radial-gradient(58% 54% at 76% 36%, rgba(13, 148, 136, 0.16) 0%, rgba(9, 13, 17, 0) 70%), radial-gradient(45% 42% at 14% 20%, rgba(15, 118, 110, 0.09) 0%, rgba(9, 13, 17, 0) 72%)'
-                  : 'radial-gradient(58% 54% at 78% 36%, rgba(13, 148, 136, 0.09) 0%, rgba(255, 255, 255, 0) 70%), radial-gradient(46% 42% at 12% 18%, rgba(16, 185, 129, 0.06) 0%, rgba(255, 255, 255, 0) 72%)',
-              }}
-            />
-            <div
-              className={`et-hero-orb-1 absolute -top-24 right-[10%] w-[360px] h-[360px] rounded-full blur-3xl ${
-                isDark ? 'bg-teal-500/10' : 'bg-[#0d9488]/[0.06]'
-              }`}
-            />
-            <div
-              className={`et-hero-orb-2 absolute bottom-[-80px] left-[4%] w-[300px] h-[300px] rounded-full blur-3xl ${
-                isDark ? 'bg-emerald-500/8' : 'bg-emerald-400/[0.05]'
-              }`}
-            />
-          </div>
-        )}
+        <HeroGlobalNetworkBg isDark={isDark} isYellow={isYellow} />
 
-        <div className="relative mx-auto max-w-[1240px] px-6 sm:px-10 lg:px-12 py-16 sm:py-20 lg:py-24">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
-            {/* Left Copy Column */}
-            <div className="lg:col-span-6 min-w-0 space-y-6">
-              {/* Premium Pill Badge with Pulsing Status Dot */}
-              <div className="et-hero-stagger-1">
+        <div className="relative z-10 mx-auto max-w-[1140px] px-6 sm:px-10 lg:px-12 py-12 sm:py-16 lg:py-20">
+          {/* 01. Three Existing Feature Cards */}
+          <HeroFeatureShowcase
+            contrast={contrast}
+            onOpenWeaknessHeatmap={onOpenWeaknessHeatmap}
+            onOpenBandDiff={onOpenBandDiff}
+            onOpenThoughtBridge={onOpenThoughtBridge}
+          />
+
+          {/* 02. Existing Hero Video (Positioned directly below the three feature cards) */}
+          <div className="et-hero-stagger-6 relative mt-10 sm:mt-12 mx-auto max-w-[1060px]">
+            <div
+              aria-hidden="true"
+              className={`et-video-aura pointer-events-none absolute -inset-3 rounded-[28px] blur-2xl ${
+                isYellow
+                  ? 'bg-yellow-500/10'
+                  : isDark
+                    ? 'bg-teal-500/15'
+                    : 'bg-gradient-to-r from-[#0d9488]/18 via-[#8CCBEB]/18 to-[#087F6A]/18'
+              }`}
+            />
+            <div
+              data-testid="hero-video-frame"
+              className={`relative rounded-2xl sm:rounded-3xl overflow-hidden border ${
+                isYellow
+                  ? 'border-yellow-500/80 bg-black'
+                  : isDark
+                    ? 'border-slate-700/80 bg-black shadow-[0_28px_72px_-26px_rgba(0,0,0,0.85)]'
+                    : 'border-[#CCFBF1] bg-black shadow-[0_24px_70px_-28px_rgba(8,127,106,0.18),0_10px_28px_-16px_rgba(15,23,42,0.09)]'
+              }`}
+            >
+              <video
+                src="/video_2.mp4"
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="w-full h-auto object-cover block"
+              />
+            </div>
+          </div>
+
+          <div className="mt-10 sm:mt-12 max-w-[760px] mx-auto text-center space-y-5">
+            {/* 03. Existing Hero Badge */}
+            <div className="et-hero-stagger-1 flex justify-center">
+              <span
+                data-testid="hero-badge"
+                className={`inline-flex items-center gap-2.5 rounded-2xl sm:rounded-full border px-3.5 py-1.5 text-xs sm:text-[13px] font-medium tracking-[0.01em] backdrop-blur-sm max-w-full ${
+                  isYellow
+                    ? 'border-yellow-500/80 bg-[#1a1800] text-[#FDE047]'
+                    : isDark
+                      ? 'border-teal-500/35 bg-teal-500/10 text-teal-200'
+                      : 'border-[#0d9488]/25 bg-white/80 text-[#0f766e] shadow-[0_2px_10px_-4px_rgba(16,185,129,0.2)]'
+                }`}
+              >
                 <span
-                  data-testid="hero-badge"
-                  className={`inline-flex items-center gap-2.5 rounded-2xl sm:rounded-full border px-3.5 py-1.5 text-xs sm:text-[13px] font-medium tracking-[0.01em] backdrop-blur-sm max-w-full ${
-                    isYellow
-                      ? 'border-yellow-500/80 bg-[#1a1800] text-[#FDE047]'
-                      : isDark
-                        ? 'border-teal-500/35 bg-teal-500/10 text-teal-200'
-                        : 'border-[#0d9488]/25 bg-[#0d9488]/[0.08] text-[#0f766e]'
-                  }`}
+                  aria-hidden="true"
+                  className="relative flex h-2 w-2 shrink-0"
                 >
                   <span
-                    aria-hidden="true"
-                    className="relative flex h-2 w-2 shrink-0"
-                  >
-                    <span
-                      className={`et-status-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
-                        isYellow ? 'bg-[#FDE047]' : 'bg-[#0d9488]'
-                      }`}
-                    />
-                    <span
-                      className={`relative inline-flex rounded-full h-2 w-2 ${
-                        isYellow ? 'bg-[#FDE047]' : 'bg-[#0d9488]'
-                      }`}
-                    />
-                  </span>
-                  <span>{t('heroEyebrow', language)}</span>
+                    className={`et-status-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
+                      isYellow ? 'bg-[#FDE047]' : 'bg-[#0d9488]'
+                    }`}
+                  />
+                  <span
+                    className={`relative inline-flex rounded-full h-2 w-2 ${
+                      isYellow ? 'bg-[#FDE047]' : 'bg-[#0d9488]'
+                    }`}
+                  />
                 </span>
-              </div>
+                <span>{t('heroEyebrow', language)}</span>
+              </span>
+            </div>
 
-              {/* Headline Typography with Refined Teal Gradient Highlight */}
-              <h1
-                className="et-hero-stagger-2 font-display font-bold tracking-[-0.032em] leading-[1.09] text-balance"
-                style={{ fontSize: 'clamp(1.95rem, 3.25vw, 3.05rem)' }}
+            {/* 04. Existing Main Hero Headline */}
+            <h1
+              className="et-hero-stagger-2 font-display font-bold tracking-[-0.03em] leading-[1.12] text-balance"
+              style={{ fontSize: 'clamp(1.625rem, 3vw, 2.65rem)' }}
+            >
+              Master IELTS with the{' '}
+              <span
+                className={
+                  isYellow
+                    ? 'text-[#FDE047]'
+                    : isDark
+                      ? 'bg-gradient-to-r from-teal-300 via-teal-400 to-emerald-300 bg-clip-text text-transparent'
+                      : 'bg-gradient-to-r from-[#0f766e] to-[#0d9488] bg-clip-text text-transparent'
+                }
               >
-                Master IELTS with the{' '}
-                <span
-                  className={
+                Real Computer-Delivered
+              </span>{' '}
+              Exam Experience
+            </h1>
+
+            {/* 05. Existing Hero Description */}
+            <p
+              className={`et-hero-stagger-3 text-[16px] sm:text-[17px] leading-[1.68] max-w-[60ch] mx-auto ${mutedText}`}
+            >
+              Prepare calmly in a workspace built to match IDP and
+              British Council exams—with resizable split-screen passages,
+              drag-and-drop headings, strict audio-lock timing, and instant
+              browser-based Band Score feedback.
+            </p>
+
+            {/* 06. Existing CTA Buttons (Handlers & Routes 100% Untouched) */}
+            <div className="et-hero-stagger-4 pt-2 flex flex-wrap items-center justify-center gap-3.5 sm:gap-4">
+              <button
+                type="button"
+                data-testid="hero-start-mock-btn"
+                onClick={onStartMockTest}
+                className={`inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl text-[15px] font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0 hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                  isYellow
+                    ? `${primaryBtn}`
+                    : isDark
+                      ? `${primaryBtn} shadow-[0_10px_28px_-10px_rgba(13,148,136,0.55)] hover:shadow-[0_14px_34px_-10px_rgba(20,184,166,0.65)]`
+                      : `${primaryBtn} shadow-[0_10px_26px_-10px_rgba(15,118,110,0.45)] hover:shadow-[0_14px_32px_-8px_rgba(13,148,136,0.55)]`
+                }`}
+              >
+                <span>Start Free Mock Test</span>
+                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                data-testid="hero-explore-modules-btn"
+                onClick={handleScrollToModules}
+                className={`inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-[15px] font-medium border transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0 hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                  isYellow || isDark ? secondaryBtn : `${secondaryBtn} bg-white/85 backdrop-blur-sm`
+                }`}
+              >
+                <span>Explore Modules</span>
+                <ChevronDown className="w-4 h-4 shrink-0" aria-hidden="true" />
+              </button>
+
+              {onStartFullExam && (
+                <button
+                  type="button"
+                  data-testid="hero-start-full-exam-btn"
+                  onClick={onStartFullExam}
+                  className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold border transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0 hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                    isYellow
+                      ? 'bg-[#171500] border-yellow-500 text-[#FDE047] hover:bg-[#242100]'
+                      : isDark
+                        ? 'bg-teal-950/55 border-teal-500/45 text-teal-200 hover:bg-teal-900/65'
+                        : 'bg-[#f0fdfa]/90 border-[#0d9488]/40 text-[#0f766e] hover:bg-teal-100/70 backdrop-blur-sm'
+                  }`}
+                >
+                  <ClipboardCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{t('startFullExamCta', language)}</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* 4-Item Feature Highlights Strip (Directly below Hero content) */}
+          <div
+            data-testid="hero-feature-strip"
+            className="et-hero-stagger-5 mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 max-w-[960px] mx-auto"
+          >
+            {[
+              { icon: Columns2, label: 'Resizable Split-Screen' },
+              { icon: GripVertical, label: 'Drag-and-Drop Headings' },
+              { icon: Lock, label: 'Strict Audio-Lock' },
+              { icon: Gauge, label: 'Instant Band Feedback' },
+            ].map(({ icon: Icon, label }) => (
+              <div
+                key={label}
+                className={`inline-flex items-center justify-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs sm:text-[13px] font-medium backdrop-blur-sm ${
+                  isYellow
+                    ? 'border-yellow-700/70 bg-[#141200] text-[#FEF08A]'
+                    : isDark
+                      ? 'border-slate-800/90 bg-slate-900/70 text-slate-200'
+                      : 'border-emerald-200/70 bg-white/85 text-slate-700 shadow-[0_2px_10px_-4px_rgba(15,118,110,0.08)]'
+                }`}
+              >
+                <Icon
+                  className={`w-3.5 h-3.5 shrink-0 ${
                     isYellow
                       ? 'text-[#FDE047]'
                       : isDark
-                        ? 'bg-gradient-to-r from-teal-300 via-teal-400 to-emerald-300 bg-clip-text text-transparent'
-                        : 'bg-gradient-to-r from-[#0f766e] to-[#0d9488] bg-clip-text text-transparent'
-                  }
-                >
-                  Real Computer-Delivered
-                </span>{' '}
-                Exam Experience
-              </h1>
-
-              {/* Subheadline */}
-              <p
-                className={`et-hero-stagger-3 text-[16px] sm:text-[17px] leading-[1.68] max-w-[54ch] ${mutedText}`}
-              >
-                Prepare calmly in a workspace built to match IDP and
-                British Council exams—with resizable split-screen passages,
-                drag-and-drop headings, strict audio-lock timing, and instant
-                browser-based Band Score feedback.
-              </p>
-
-              {/* CTA Buttons (Handlers & Routes 100% Untouched) */}
-              <div className="et-hero-stagger-4 pt-2 flex flex-wrap items-center gap-3.5 sm:gap-4">
-                <button
-                  type="button"
-                  data-testid="hero-start-mock-btn"
-                  onClick={onStartMockTest}
-                  className={`inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl text-[15px] font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0 hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                    isYellow
-                      ? `${primaryBtn}`
-                      : isDark
-                        ? `${primaryBtn} shadow-[0_10px_28px_-10px_rgba(13,148,136,0.55)] hover:shadow-[0_14px_34px_-10px_rgba(20,184,166,0.65)]`
-                        : `${primaryBtn} shadow-[0_10px_26px_-10px_rgba(15,118,110,0.45)] hover:shadow-[0_14px_32px_-8px_rgba(13,148,136,0.55)]`
+                        ? 'text-teal-300'
+                        : 'text-[#0d9488]'
                   }`}
-                >
-                  <span>Start Free Mock Test</span>
-                  <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                </button>
-
-                <button
-                  type="button"
-                  data-testid="hero-explore-modules-btn"
-                  onClick={handleScrollToModules}
-                  className={`inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-[15px] font-medium border transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0 hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 ${secondaryBtn}`}
-                >
-                  <span>Explore Modules</span>
-                  <ChevronDown className="w-4 h-4 shrink-0" aria-hidden="true" />
-                </button>
-
-                {onStartFullExam && (
-                  <button
-                    type="button"
-                    data-testid="hero-start-full-exam-btn"
-                    onClick={onStartFullExam}
-                    className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold border transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0 hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                      isYellow
-                        ? 'bg-[#171500] border-yellow-500 text-[#FDE047] hover:bg-[#242100]'
-                        : isDark
-                          ? 'bg-teal-950/55 border-teal-500/45 text-teal-200 hover:bg-teal-900/65'
-                          : 'bg-[#f0fdfa] border-[#0d9488]/40 text-[#0f766e] hover:bg-teal-100/70'
-                    }`}
-                  >
-                    <ClipboardCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>{t('startFullExamCta', language)}</span>
-                  </button>
-                )}
+                  aria-hidden="true"
+                />
+                <span>{label}</span>
               </div>
-
-              {/* 4-Item Feature Highlights Strip */}
-              <div
-                data-testid="hero-feature-strip"
-                className="et-hero-stagger-5 pt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-[520px]"
-              >
-                {[
-                  { icon: Columns2, label: 'Resizable Split-Screen' },
-                  { icon: GripVertical, label: 'Drag-and-Drop Headings' },
-                  { icon: Lock, label: 'Strict Audio-Lock' },
-                  { icon: Gauge, label: 'Instant Band Feedback' },
-                ].map(({ icon: Icon, label }) => (
-                  <div
-                    key={label}
-                    className={`inline-flex items-center gap-2.5 rounded-lg border px-3 py-2 text-xs sm:text-[13px] font-medium ${
-                      isYellow
-                        ? 'border-yellow-700/70 bg-[#141200] text-[#FEF08A]'
-                        : isDark
-                          ? 'border-slate-800/90 bg-slate-900/60 text-slate-200'
-                          : 'border-slate-200/85 bg-white/80 text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.03)]'
-                    }`}
-                  >
-                    <Icon
-                      className={`w-3.5 h-3.5 shrink-0 ${
-                        isYellow
-                          ? 'text-[#FDE047]'
-                          : isDark
-                            ? 'text-teal-300'
-                            : 'text-[#0d9488]'
-                      }`}
-                      aria-hidden="true"
-                    />
-                    <span>{label}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Right Hero Video Preview Card (video_2.mp4 — Preserved & Elevated) */}
-            <div className="lg:col-span-6 et-hero-stagger-6">
-              <div className="relative mx-auto max-w-[590px]">
-                {/* Soft breathing teal halo behind video frame */}
-                {!isYellow && (
-                  <div
-                    aria-hidden="true"
-                    className={`et-video-aura pointer-events-none absolute -inset-3 rounded-[26px] blur-2xl ${
-                      isDark
-                        ? 'bg-gradient-to-tr from-teal-500/20 via-emerald-400/10 to-teal-400/15'
-                        : 'bg-gradient-to-tr from-[#0f766e]/16 via-[#0d9488]/10 to-emerald-400/12'
-                    }`}
-                  />
-                )}
-
-                {/* Glassmorphic outer frame */}
-                <div
-                  className={`relative rounded-2xl p-1.5 sm:p-2 border backdrop-blur-sm ${
-                    isYellow
-                      ? 'border-yellow-500/80 bg-[#141200]'
-                      : isDark
-                        ? 'border-teal-500/30 bg-white/[0.04] shadow-[0_32px_70px_-24px_rgba(0,0,0,0.85)]'
-                        : 'border-[#0d9488]/20 bg-white/80 shadow-[0_28px_70px_-24px_rgba(15,118,110,0.22),0_12px_30px_-18px_rgba(15,23,42,0.16)]'
-                  }`}
-                >
-                  <div
-                    className="relative rounded-xl overflow-hidden bg-black"
-                    aria-label="ET IELTS Study Hub Preview"
-                  >
-                    <video
-                      src="/video_2.mp4"
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      className="w-full h-auto object-cover block"
-                    />
-                  </div>
-
-                  {/* Subtle decorative Band Score pill (does not block video content) */}
-                  <div
-                    aria-hidden="true"
-                    className={`hidden sm:flex pointer-events-none absolute -top-3.5 right-5 items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold backdrop-blur-md ${
-                      isYellow
-                        ? 'border-yellow-500/80 bg-black text-[#FDE047]'
-                        : isDark
-                          ? 'border-teal-500/40 bg-[#0f1720]/90 text-teal-200 shadow-lg'
-                          : 'border-slate-200/90 bg-white/95 text-slate-800 shadow-[0_10px_24px_-12px_rgba(15,23,42,0.22)]'
-                    }`}
-                  >
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#0d9488]" />
-                    <span className="font-timer tracking-tight">Band 9.0</span>
-                  </div>
-
-                  {/* Subtle decorative exam timer pill (does not block video content) */}
-                  <div
-                    aria-hidden="true"
-                    className={`hidden sm:flex pointer-events-none absolute -bottom-3.5 left-5 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium backdrop-blur-md ${
-                      isYellow
-                        ? 'border-yellow-500/80 bg-black text-[#FEF08A]'
-                        : isDark
-                          ? 'border-slate-700/90 bg-[#0f1720]/90 text-slate-200 shadow-lg'
-                          : 'border-slate-200/90 bg-white/95 text-slate-700 shadow-[0_10px_24px_-12px_rgba(15,23,42,0.22)]'
-                    }`}
-                  >
-                    <Clock className="w-3 h-3 text-[#0d9488]" aria-hidden="true" />
-                    <span className="font-timer font-semibold tracking-tight">59:42</span>
-                  </div>
-                </div>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>

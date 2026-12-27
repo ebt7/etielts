@@ -20,6 +20,7 @@ import {
   EXPERT_WHATSAPP_NUMBER,
   type ExpertTeacherModule,
 } from '../utils/whatsapp';
+import { FounderProfileSection } from './FounderProfileSection';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface LandingBottomSectionsProps {
@@ -109,6 +110,10 @@ export function LandingBottomSections({
   );
   const expertReviewUrl = buildWhatsAppUrl(
     buildLandingReviewMessage(selectedExpertModule, expertMessage),
+    whatsAppNumber
+  );
+  const developerWhatsAppUrl = buildWhatsAppUrl(
+    'Hi! I would like to connect with the ET IELTS Website Developer.',
     whatsAppNumber
   );
 
@@ -631,6 +636,37 @@ export function LandingBottomSections({
             </div>
           </div>
         </section>
+      </div>
+
+      {/* Founder / About Me Profile Section */}
+      <FounderProfileSection contrast={contrast} />
+
+      {/* Meet the ET IELTS Website Developer — Single WhatsApp Link */}
+      <div
+        className={`py-5 px-6 text-center border-t ${
+          isYellow
+            ? 'bg-black border-yellow-700/60'
+            : isDark
+              ? 'bg-[#0b1216] border-slate-800'
+              : 'bg-[#F2FAF6] border-[#CDE8DC]'
+        }`}
+      >
+        <a
+          href={developerWhatsAppUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-testid="meet-developer-whatsapp-link"
+          className={`inline-flex items-center justify-center gap-2 text-xs sm:text-[13.5px] font-medium tracking-[0.005em] underline-offset-4 hover:underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 rounded ${
+            isYellow
+              ? 'text-[#FDE047] hover:text-white focus-visible:outline-[#FDE047]'
+              : isDark
+                ? 'text-teal-300 hover:text-teal-200 focus-visible:outline-teal-300'
+                : 'text-[#0F766E] hover:text-[#087F6A] focus-visible:outline-[#0D9488]'
+          }`}
+        >
+          <WhatsAppIcon className="w-3.5 h-3.5 shrink-0" />
+          <span>Meet the ET IELTS Website Developer</span>
+        </a>
       </div>
 
       {/* 5. Minimal Professional Footer */}

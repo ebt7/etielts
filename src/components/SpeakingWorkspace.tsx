@@ -1289,7 +1289,7 @@ export function SpeakingWorkspace({
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-sm font-bold">
                     <Clock className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>Official Part 2 Timers</span>
+                    <span>Part 2 Timers</span>
                   </div>
                   <span className={`text-xs font-timer ${palette.textMuted}`}>
                     Auto: 1m Prep → 2m Speak

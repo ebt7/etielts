@@ -1,3 +1,5 @@
+import { sanitizePdfUrl } from './urlSafety';
+
 export type StudyNoteTag =
   | 'General'
   | 'Reading'
@@ -48,7 +50,7 @@ export const STARTER_STUDY_NOTES: PersonalStudyNote[] = [
     isPdf: true,
     pdfUrl: '/notes/IELTSsir_Task1_and_Speaking_Whiteboard_Handwritten_Notes.pdf',
     fileName: 'IELTSsir_Task1_and_Speaking_Whiteboard_Handwritten_Notes.pdf',
-    content: 'Official whiteboard layout notes covering Task 1 (Line, Bar, Pie, Mixed Charts, Maps, Process) and Speaking Parts 1–3 planning frameworks.',
+    content: 'Whiteboard layout notes covering Task 1 (Line, Bar, Pie, Mixed Charts, Maps, Process) and Speaking Parts 1–3 planning frameworks.',
   },
   {
     id: 'pdf-note-whiteboard-task2',
@@ -160,13 +162,14 @@ export const STARTER_STUDY_NOTES: PersonalStudyNote[] = [
 ];
 
 function normalizeNoteItem(item: PersonalStudyNote): PersonalStudyNote {
+  const safePdfUrl = sanitizePdfUrl(item.pdfUrl);
   return {
     ...item,
     tag: STUDY_NOTE_TAGS.includes(item.tag) ? item.tag : 'General',
     createdAt: item.createdAt || new Date().toISOString(),
     updatedAt: item.updatedAt || new Date().toISOString(),
     isPdf: Boolean(item.isPdf),
-    pdfUrl: item.pdfUrl,
+    pdfUrl: safePdfUrl || undefined,
     fileName: item.fileName,
   };
 }

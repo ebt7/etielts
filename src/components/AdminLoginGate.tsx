@@ -11,10 +11,9 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import {
+  authenticateAdminSession,
   getLockoutRemainingSeconds,
   recordFailedAttempt,
-  setAdminAuthenticated,
-  verifyAdminPassword,
 } from '../utils/adminAuth';
 import {
   t,
@@ -83,10 +82,16 @@ export function AdminLoginGate({
     setErrorMsg(null);
 
     try {
-      const isValid = await verifyAdminPassword(password);
-      if (isValid) {
-        setAdminAuthenticated();
+      const result = await authenticateAdminSession(password);
+      if (result.ok) {
         onLoginSuccess();
+      } else if (result.retryAfterSeconds && result.retryAfterSeconds > 0) {
+        setLockoutSeconds(result.retryAfterSeconds);
+        setErrorMsg(
+          t('adminLockoutMessage', lang, {
+            seconds: result.retryAfterSeconds,
+          })
+        );
       } else {
         const attemptResult = recordFailedAttempt();
         if (attemptResult.isLocked) {

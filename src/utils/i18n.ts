@@ -1000,7 +1000,7 @@ export const translations: Record<SupportedLanguage, AppTranslations> = {
     adminLoggedInBadge: 'Session administrateur active',
     whatsAppConfigTitle: 'Support Professeur Expert WhatsApp',
     whatsAppConfigDesc:
-      'Configurez le numéro de contact WhatsApp officiel pour le support et le feedback de speaking.',
+      'Configurez le numéro de contact WhatsApp pour le support et le feedback de speaking.',
     whatsAppNumberLabel: 'Numéro WhatsApp (Format international)',
     whatsAppNumberPlaceholder: '8801810174792',
     saveChanges: 'Enregistrer',
@@ -1251,10 +1251,10 @@ export const translations: Record<SupportedLanguage, AppTranslations> = {
       'Ya. Semua tes latihan, simulasi mendengarkan, dan penilaian band sepenuhnya gratis tanpa langganan.',
     faq2Q: 'Apakah ini cocok dengan antarmuka ujian IDP asli?',
     faq2A:
-      'Ya. Tata letak mereplikasi persis perangkat lunak pengujian IELTS komputer resmi.',
+      'Ya. Tata letak mereplikasi persis perangkat lunak pengujian IELTS komputer.',
     faq3Q: 'Bagaimana cara kerja penilaian Skor Band?',
     faq3A:
-      'Membaca dan Mendengarkan mengonversi jawaban benar menjadi skor band resmi 0–9.',
+      'Membaca dan Mendengarkan mengonversi jawaban benar menjadi skor band 0–9.',
     faq4Q: 'Apakah saya memerlukan kunci API untuk umpan balik Menulis & Berbicara?',
     faq4A:
       'Tidak. Semua penilaian berjalan sepenuhnya di sisi klien di dalam browser Anda.',

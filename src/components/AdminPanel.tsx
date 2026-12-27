@@ -34,6 +34,7 @@ import { sortSpeakingTestsSerially } from '../utils/speakingEngine';
 import { DEFAULT_BRAND_ASSETS } from '../utils/storage';
 import { normalizeExtractedTest } from '../utils/testNormalizer';
 import type { ThemePalette } from '../utils/themeTokens';
+import { sanitizeAudioUrl, sanitizeImageUrl } from '../utils/urlSafety';
 import { AdminLoginGate } from './AdminLoginGate';
 import { AdminPreviewEditor } from './AdminPreviewEditor';
 
@@ -196,19 +197,22 @@ export function AdminPanel({
 
     setIsExtracting(true);
     try {
+      const safeAudioUrl =
+        activeModule === 'listening' ? sanitizeAudioUrl(audioUrl) : '';
       const result = await extractTestWithGemini({
         module: activeModule,
         model: selectedModel,
         sourceLabel: sourceLabel.trim() || undefined,
         document: uploadedDoc ?? undefined,
         rawText: rawText.trim() || undefined,
-        audioUrl: activeModule === 'listening' ? audioUrl.trim() || undefined : undefined,
+        audioUrl: safeAudioUrl || undefined,
         audioFileName: activeModule === 'listening' ? audioFileName || undefined : undefined,
         supplementaryNotes: supplementaryNotes.trim() || undefined,
       });
 
-      if (result.test.module === 'writing' && visualUrl.trim() && result.test.tasks[0]) {
-        result.test.tasks[0].visualStimulusUrl = visualUrl.trim();
+      const safeVisualUrl = sanitizeImageUrl(visualUrl);
+      if (result.test.module === 'writing' && safeVisualUrl && result.test.tasks[0]) {
+        result.test.tasks[0].visualStimulusUrl = safeVisualUrl;
       }
 
       setEditingDraft(result.test);
@@ -216,11 +220,15 @@ export function AdminPanel({
         `Extracted structured ${activeModule} test pack using ${result.modelUsed}. Review and edit below before publishing.`
       );
     } catch (err) {
-      setErrorMsg(
+      const msg =
         err instanceof Error
           ? err.message
-          : 'Extraction failed. Please try again or choose a fallback model.'
-      );
+          : 'Extraction failed. Please try again or choose a fallback model.';
+      if (/unauthorized|session expired/i.test(msg)) {
+        logoutAdmin();
+        setIsAuthenticated(false);
+      }
+      setErrorMsg(msg);
     } finally {
       setIsExtracting(false);
     }
@@ -466,7 +474,7 @@ export function AdminPanel({
                   type="text"
                   value={sourceLabel}
                   onChange={(e) => setSourceLabel(e.target.value)}
-                  placeholder="e.g., Official Practice Pack 02"
+                  placeholder="e.g., Practice Pack 02"
                   className={`mt-1 w-full px-2.5 py-1.5 text-xs border ${palette.inputBg} ${palette.inputBorder} ${palette.inputText}`}
                 />
               </label>
@@ -515,8 +523,8 @@ export function AdminPanel({
                   className={`w-full px-2.5 py-2 text-xs border ${palette.inputBg} ${palette.inputBorder} ${palette.inputText}`}
                 />
               </div>
-              {audioUrl && (
-                <audio controls src={audioUrl} className="w-full h-9" />
+              {sanitizeAudioUrl(audioUrl) && (
+                <audio controls src={sanitizeAudioUrl(audioUrl)} className="w-full h-9" />
               )}
             </div>
           )}
@@ -748,7 +756,7 @@ export function AdminPanel({
 
                 <div className="bg-white border border-slate-200 rounded p-3 flex items-center justify-center min-h-[76px]">
                   <img
-                    src={brandAssets.logoUrl}
+                    src={sanitizeImageUrl(brandAssets.logoUrl, DEFAULT_BRAND_ASSETS.logoUrl)}
                     alt="Current ET IELTS Logo Preview"
                     className="h-12 w-auto object-contain"
                   />
@@ -787,7 +795,10 @@ export function AdminPanel({
 
                 <div className="bg-white border border-slate-200 rounded p-2 flex items-center justify-center min-h-[76px]">
                   <img
-                    src={brandAssets.studyAbroadBannerUrl}
+                    src={sanitizeImageUrl(
+                      brandAssets.studyAbroadBannerUrl,
+                      DEFAULT_BRAND_ASSETS.studyAbroadBannerUrl
+                    )}
                     alt="Current Study Abroad Banner Preview"
                     className="h-16 w-auto object-contain"
                   />
@@ -803,7 +814,7 @@ export function AdminPanel({
                       studyAbroadBannerUrl: e.target.value,
                     })
                   }
-                  placeholder="/assets/aistudio/Study_Abroad__Dream_Bigger__Go_Global_fd0d5e01.png"
+                  placeholder="/assets/aistudio/Study_Abroad__Dream_Bigger__Go_Global__2__15785aea.png"
                   className={`w-full px-2.5 py-1.5 text-xs border ${palette.inputBg} ${palette.inputBorder} ${palette.inputText}`}
                 />
               </div>

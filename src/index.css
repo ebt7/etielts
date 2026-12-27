@@ -382,6 +382,66 @@
   will-change: opacity, transform;
 }
 
+@keyframes etNetArcFlow {
+  0% {
+    stroke-dashoffset: 294;
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  82% {
+    opacity: 0.85;
+  }
+  100% {
+    stroke-dashoffset: -294;
+    opacity: 0;
+  }
+}
+
+@keyframes etNetNodePulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.72;
+  }
+  70% {
+    transform: scale(2.65);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.65);
+    opacity: 0;
+  }
+}
+
+.et-net-arc-flow {
+  animation: etNetArcFlow 9s linear infinite;
+}
+
+.et-net-node-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: etNetNodePulse 3.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes etMarqueeScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.et-marquee-track {
+  animation: etMarqueeScroll 44s linear infinite;
+}
+
+.et-marquee-bar:hover .et-marquee-track,
+.et-marquee-bar:focus-within .et-marquee-track {
+  animation-play-state: paused;
+}
+
 .et-hero-stagger-1 {
   animation: etEntrance 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0ms both;
 }
@@ -404,6 +464,357 @@
 
 .et-hero-stagger-6 {
   animation: etEntrance 0.75s cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
+}
+
+/* Hero Feature Showcase — Futuristic Neon & 3D Motion Identity */
+@keyframes etFscEntrance {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.et-fsc-enter-1 {
+  animation: etFscEntrance 0.65s cubic-bezier(0.16, 1, 0.3, 1) 160ms backwards;
+}
+
+.et-fsc-enter-2 {
+  animation: etFscEntrance 0.65s cubic-bezier(0.16, 1, 0.3, 1) 240ms backwards;
+}
+
+.et-fsc-enter-3 {
+  animation: etFscEntrance 0.65s cubic-bezier(0.16, 1, 0.3, 1) 320ms backwards;
+}
+
+.et-fsc-card {
+  transition:
+    transform 340ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 340ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 280ms ease,
+    filter 280ms ease;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  will-change: transform;
+}
+
+.et-fsc-card:active {
+  transform: translate3d(0, -1px, 0) scale(0.99);
+}
+
+/* Card 1: Weakness Heatmap (Emerald Green Neon Identity) */
+.et-fsc-card-emerald {
+  background-image:
+    radial-gradient(circle at 14% 18%, rgba(16, 185, 129, 0.28), transparent 56%),
+    radial-gradient(circle at 92% 88%, rgba(20, 184, 166, 0.26), transparent 58%),
+    linear-gradient(142deg, #031a15 0%, #053328 52%, #06533e 100%);
+  border-color: rgba(52, 211, 153, 0.68);
+  box-shadow:
+    inset 0 1px 0 rgba(167, 243, 208, 0.28),
+    inset 0 0 24px -8px rgba(16, 185, 129, 0.38),
+    0 18px 38px -14px rgba(5, 150, 105, 0.48),
+    0 0 26px -6px rgba(16, 185, 129, 0.42);
+}
+
+.et-fsc-card-emerald:hover {
+  transform: translate3d(0, -6px, 0) scale(1.015);
+  border-color: rgba(110, 231, 183, 0.98);
+  box-shadow:
+    inset 0 1px 0 rgba(209, 250, 229, 0.48),
+    inset 0 0 32px -4px rgba(52, 211, 153, 0.55),
+    0 24px 48px -12px rgba(5, 150, 105, 0.66),
+    0 0 42px -4px rgba(52, 211, 153, 0.68);
+}
+
+/* Card 2: Band 7 vs 9 Diff (Metallic Gold + Electric Cyan Identity) */
+.et-fsc-card-gold {
+  background-image:
+    radial-gradient(circle at 82% 18%, rgba(251, 191, 36, 0.24), transparent 55%),
+    radial-gradient(circle at 12% 86%, rgba(34, 211, 238, 0.24), transparent 58%),
+    linear-gradient(142deg, #071224 0%, #0a233b 52%, #0c3542 100%);
+  border-color: rgba(251, 191, 36, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(254, 240, 138, 0.32),
+    inset 0 0 24px -8px rgba(34, 211, 238, 0.35),
+    0 18px 38px -14px rgba(8, 47, 73, 0.62),
+    0 0 26px -6px rgba(251, 191, 36, 0.42);
+}
+
+.et-fsc-card-gold:hover {
+  transform: translate3d(0, -6px, 0) scale(1.015);
+  border-color: rgba(253, 224, 71, 0.98);
+  box-shadow:
+    inset 0 1px 0 rgba(254, 249, 195, 0.5),
+    inset 0 0 34px -4px rgba(34, 211, 238, 0.48),
+    0 24px 48px -12px rgba(245, 158, 11, 0.48),
+    0 0 42px -4px rgba(251, 191, 36, 0.62),
+    0 0 28px -8px rgba(34, 211, 238, 0.55);
+}
+
+/* Card 3: IELTS DNA (Electric Blue + Emerald Identity) */
+.et-fsc-card-dna {
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.28), transparent 56%),
+    radial-gradient(circle at 86% 84%, rgba(16, 185, 129, 0.28), transparent 58%),
+    linear-gradient(142deg, #040d26 0%, #071e42 52%, #063d3d 100%);
+  border-color: rgba(56, 189, 248, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(186, 230, 253, 0.3),
+    inset 0 0 24px -8px rgba(56, 189, 248, 0.38),
+    0 18px 38px -14px rgba(2, 132, 199, 0.48),
+    0 0 26px -6px rgba(56, 189, 248, 0.44);
+}
+
+.et-fsc-card-dna:hover {
+  transform: translate3d(0, -6px, 0) scale(1.015);
+  border-color: rgba(125, 211, 252, 0.98);
+  box-shadow:
+    inset 0 1px 0 rgba(224, 242, 254, 0.48),
+    inset 0 0 34px -4px rgba(16, 185, 129, 0.46),
+    0 24px 48px -12px rgba(14, 165, 233, 0.56),
+    0 0 42px -4px rgba(56, 189, 248, 0.68),
+    0 0 28px -6px rgba(52, 211, 153, 0.45);
+}
+
+.et-fsc-card-yellow:hover {
+  transform: translate3d(0, -4px, 0);
+}
+
+@keyframes etFscGlowBreath {
+  0%,
+  100% {
+    opacity: 0.58;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.et-fsc-glow {
+  animation: etFscGlowBreath 4.2s ease-in-out infinite;
+}
+
+@keyframes etFscAmbientSheen {
+  0%,
+  56% {
+    transform: translate3d(-120%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+  68% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(340%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+.et-fsc-ambient-sheen {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 100%
+  );
+  animation: etFscAmbientSheen 7.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.et-fsc-ambient-1 {
+  animation-delay: 0.4s;
+}
+
+.et-fsc-ambient-2 {
+  animation-delay: 2.6s;
+}
+
+.et-fsc-ambient-3 {
+  animation-delay: 4.8s;
+}
+
+.et-fsc-hover-sweep {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.34) 50%,
+    transparent 100%
+  );
+  transform: translate3d(-120%, 0, 0) skewX(-22deg);
+  transition: transform 0s linear;
+  opacity: 0;
+}
+
+.et-fsc-card:hover .et-fsc-hover-sweep {
+  opacity: 1;
+  transform: translate3d(340%, 0, 0) skewX(-22deg);
+  transition: transform 680ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes etFscScanLine {
+  0% {
+    transform: translate3d(0, -10%, 0);
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(0, 120px, 0);
+    opacity: 0;
+  }
+}
+
+.et-fsc-scanline {
+  animation: etFscScanLine 3.6s ease-in-out infinite;
+}
+
+@keyframes etFscFloatParticle {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(0.85);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(4px, -9px, 0) scale(1.25);
+    opacity: 1;
+  }
+}
+
+.et-fsc-particle {
+  animation: etFscFloatParticle 3.2s ease-in-out infinite;
+}
+
+@keyframes etFscOrbitSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.et-fsc-orbit-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: etFscOrbitSpin 14s linear infinite;
+}
+
+@keyframes etFscGoldPulse {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(0.96);
+    opacity: 0.82;
+  }
+  50% {
+    transform: translate3d(0, -2px, 0) scale(1.06);
+    opacity: 1;
+  }
+}
+
+.et-fsc-gold-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: etFscGoldPulse 2.8s ease-in-out infinite;
+}
+
+/* Feature 1: Progress Chart Bars */
+@keyframes etFscBarPulse {
+  0%,
+  100% {
+    transform: scaleY(0.76);
+  }
+  50% {
+    transform: scaleY(1.08);
+  }
+}
+
+.et-fsc-bar-1,
+.et-fsc-bar-2,
+.et-fsc-bar-3 {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.et-fsc-bar-1 {
+  animation: etFscBarPulse 2.4s ease-in-out 0s infinite;
+}
+
+.et-fsc-bar-2 {
+  animation: etFscBarPulse 2.4s ease-in-out 0.3s infinite;
+}
+
+.et-fsc-bar-3 {
+  animation: etFscBarPulse 2.4s ease-in-out 0.6s infinite;
+}
+
+/* Heatmap Grid Shimmer */
+@keyframes etFscHeatWave {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  45% {
+    opacity: 1;
+  }
+}
+
+.et-fsc-heat-cell {
+  animation: etFscHeatWave 2.8s ease-in-out infinite;
+}
+
+/* Comparison Balance / Crown Rock */
+@keyframes etFscScaleRock {
+  0%,
+  100% {
+    transform: rotate(-3.2deg);
+  }
+  50% {
+    transform: rotate(3.2deg);
+  }
+}
+
+.et-fsc-scale-beam {
+  transform-box: fill-box;
+  transform-origin: 50% 42%;
+  animation: etFscScaleRock 4.2s ease-in-out infinite;
+}
+
+/* DNA Double-Helix Harmonic Drift */
+@keyframes etFscDnaFloat {
+  0%,
+  100% {
+    transform: rotate(-6deg) scale(0.96);
+  }
+  50% {
+    transform: rotate(6deg) scale(1.05);
+  }
+}
+
+.et-fsc-dna-helix {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: etFscDnaFloat 4.6s ease-in-out infinite;
+}
+
+@keyframes etFscNodePulse {
+  0%,
+  100% {
+    transform: scale(0.88);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.3);
+    opacity: 1;
+  }
+}
+
+.et-fsc-node-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: etFscNodePulse 2.4s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -431,16 +842,64 @@
   .et-hero-stagger-3,
   .et-hero-stagger-4,
   .et-hero-stagger-5,
-  .et-hero-stagger-6 {
+  .et-hero-stagger-6,
+  .et-fsc-enter-1,
+  .et-fsc-enter-2,
+  .et-fsc-enter-3,
+  .et-fsc-card,
+  .et-fsc-glow,
+  .et-fsc-bar-1,
+  .et-fsc-bar-2,
+  .et-fsc-bar-3,
+  .et-fsc-heat-cell,
+  .et-fsc-scale-beam,
+  .et-fsc-dna-helix,
+  .et-fsc-node-pulse,
+  .et-fsc-orbit-ring,
+  .et-fsc-gold-pulse,
+  .et-fsc-particle {
     animation: none !important;
     transition: none !important;
     transform: none !important;
     opacity: 1 !important;
   }
 
-  .et-status-ping {
+  .et-fsc-ambient-sheen,
+  .et-fsc-hover-sweep,
+  .et-fsc-scanline {
+    animation: none !important;
+    transition: none !important;
+    opacity: 0 !important;
+  }
+
+  .et-status-ping,
+  .et-net-arc-flow,
+  .et-net-node-pulse {
     animation: none !important;
     opacity: 0 !important;
+  }
+
+  .et-marquee-bar {
+    height: auto !important;
+    min-height: 38px;
+    padding: 4px 12px;
+  }
+
+  .et-marquee-track {
+    animation: none !important;
+    transform: none !important;
+    width: 100% !important;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .et-marquee-group {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .et-marquee-duplicate {
+    display: none !important;
   }
 
   .et-kinetic-2,

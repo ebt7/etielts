@@ -276,7 +276,7 @@ export function FullExamInstructionsView({
           <div className={`pt-5 border-t grid grid-cols-1 md:grid-cols-2 gap-5 items-center ${subtleBorder}`}>
             <label className="space-y-1.5 block">
               <span className="text-xs font-semibold uppercase tracking-wide">
-                Candidate Name (for Official Report &amp; Band Card)
+                Candidate Name (for Mock Report &amp; Band Card)
               </span>
               <input
                 type="text"

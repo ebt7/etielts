@@ -213,11 +213,11 @@ export function WritingResultsView({
           </section>
         )}
 
-        {/* 4 Official IELTS Band Descriptor Cards */}
-        <section aria-label="Official IELTS Band Descriptor Scores" className="space-y-3">
+        {/* 4 IELTS Band Descriptor Cards */}
+        <section aria-label="IELTS Band Descriptor Scores" className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-bold uppercase tracking-wider">
-              Task {evaluation.taskNumber} — Official Band Descriptors
+              Task {evaluation.taskNumber} — Band Descriptors
             </h2>
             <span className={`text-xs font-timer font-semibold ${palette.textMuted}`}>
               Task {evaluation.taskNumber} Band: {formatBand(evaluation.taskBand)} ·{' '}

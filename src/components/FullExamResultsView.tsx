@@ -251,7 +251,7 @@ export function FullExamResultsView({
           <div className="space-y-2.5 max-w-xl">
             <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-teal-200">
               <Award className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Combined Official-Style Mock Exam Report</span>
+              <span>Combined Mock Exam Report</span>
             </div>
             <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
               {results.setLabel} — Complete Assessment

@@ -13,6 +13,7 @@ import type {
   WritingTest,
 } from '../types/ielts';
 import { createInitialListeningAttempt } from './listeningEngine';
+import { sanitizeImageUrl } from './urlSafety';
 import { EXPERT_WHATSAPP_NUMBER } from './whatsapp';
 
 const KEYS = {
@@ -513,15 +514,11 @@ export function loadBrandAssets(): BrandAssets {
     if (!raw) return DEFAULT_BRAND_ASSETS;
     const parsed = JSON.parse(raw) as Partial<BrandAssets>;
     return {
-      logoUrl:
-        typeof parsed.logoUrl === 'string' && parsed.logoUrl.trim()
-          ? parsed.logoUrl.trim()
-          : DEFAULT_BRAND_ASSETS.logoUrl,
-      studyAbroadBannerUrl:
-        typeof parsed.studyAbroadBannerUrl === 'string' &&
-        parsed.studyAbroadBannerUrl.trim()
-          ? parsed.studyAbroadBannerUrl.trim()
-          : DEFAULT_BRAND_ASSETS.studyAbroadBannerUrl,
+      logoUrl: sanitizeImageUrl(parsed.logoUrl, DEFAULT_BRAND_ASSETS.logoUrl),
+      studyAbroadBannerUrl: sanitizeImageUrl(
+        parsed.studyAbroadBannerUrl,
+        DEFAULT_BRAND_ASSETS.studyAbroadBannerUrl
+      ),
       whatsAppNumber:
         typeof parsed.whatsAppNumber === 'string' &&
         parsed.whatsAppNumber.trim() &&

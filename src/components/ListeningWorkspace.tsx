@@ -304,7 +304,11 @@ export function ListeningWorkspace({
                 type="button"
                 data-testid="practice-audio-toggle-btn"
                 onClick={() => {
-                  if (audio.status === 'idle' || audio.status === 'ended') {
+                  if (
+                    audio.status === 'idle' ||
+                    audio.status === 'ended' ||
+                    audio.status === 'error'
+                  ) {
                     audio.startFromPart(partNumber);
                   } else {
                     audio.togglePauseResume();

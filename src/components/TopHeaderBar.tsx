@@ -215,7 +215,7 @@ export function TopHeaderBar({
 
   return (
     <header
-      className={`${contrast !== 'black-on-white' ? palette.headerBg : 'bg-white/95 backdrop-blur-md'} ${activeColorConfig.borderBottom} px-3 py-2 flex flex-wrap xl:flex-nowrap items-center justify-between gap-2 shrink-0 transition-all duration-300`}
+      className={`${contrast !== 'black-on-white' ? palette.headerBg : 'bg-[#8FBEA2]'} ${activeColorConfig.borderBottom} px-3 py-2 flex flex-wrap xl:flex-nowrap items-center justify-between gap-2 shrink-0 transition-all duration-300`}
     >
       {/* Left: Sidebar Toggle, ET IELTS Brand Home Button, Module Navigation Tabs, Test Selector & Candidate ID */}
       <div className="flex flex-wrap xl:flex-nowrap items-center gap-x-2 gap-y-1.5 min-w-0 max-w-full">
@@ -277,7 +277,11 @@ export function TopHeaderBar({
         </button>
 
         <div
-          className="flex flex-wrap items-center gap-1 max-w-full"
+          className={`flex flex-wrap items-center gap-1 max-w-full ${
+            contrast === 'black-on-white'
+              ? 'bg-[#ACD0B8] rounded-lg ring-1 ring-[#729F84]'
+              : ''
+          }`}
           role="navigation"
           aria-label="Primary IELTS Sections"
         >

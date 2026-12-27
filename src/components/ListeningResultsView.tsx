@@ -117,7 +117,7 @@ export function ListeningResultsView({
         >
           <div className="space-y-1">
             <div className="text-xs font-bold uppercase tracking-wider">
-              IDP IELTS Listening — Official Result Report
+              IDP IELTS Listening — Result Report
             </div>
             <h1 className="text-xl font-bold">{test.title}</h1>
             <p className={`text-xs ${palette.textMuted}`}>

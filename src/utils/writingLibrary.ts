@@ -4,6 +4,7 @@ import type {
   WritingTest,
   WritingVisualType,
 } from '../types/ielts';
+import { sanitizeImageUrl } from './urlSafety';
 import { countWords } from './writingEngine';
 
 export const WRITING_VISUAL_LABELS: Record<WritingVisualType, string> = {
@@ -50,7 +51,7 @@ export function getWritingTaskModelAnswer(task: WritingTask | undefined): string
 
 export function getWritingTaskImageUrl(task: WritingTask | undefined): string {
   if (!task) return '';
-  return (task.imageUrl ?? task.visualStimulusUrl ?? '').trim();
+  return sanitizeImageUrl(task.imageUrl ?? task.visualStimulusUrl ?? '');
 }
 
 export function getWritingTaskVisualType(

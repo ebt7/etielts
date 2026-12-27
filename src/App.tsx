@@ -1,32 +1,50 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { GripVertical } from 'lucide-react';
-import { AdminPanel } from './components/AdminPanel';
-import {
-  IeltsDnaWorkspace,
-  type DnaTab,
-} from './components/IeltsDnaWorkspace';
+import type { DnaTab } from './components/IeltsDnaWorkspace';
 import { BottomNavBar } from './components/BottomNavBar';
-import { FullExamRunner } from './components/FullExamRunner';
 import { HelpModal } from './components/HelpModal';
 import {
   resetAnnotationSelectionGuard,
   type TextAnnotationTrigger,
 } from './components/HighlightableText';
+import { IeltsLocalChatbot } from './components/IeltsLocalChatbot.jsx';
 import { LandingHomePage } from './components/LandingHomePage';
 import { ListeningBottomNavBar } from './components/ListeningBottomNavBar';
 import { ListeningLibraryLobby } from './components/ListeningLibraryLobby';
 import { ListeningResultsView } from './components/ListeningResultsView';
 import { ListeningSubmitModal } from './components/ListeningSubmitModal';
 import { ListeningWorkspace } from './components/ListeningWorkspace';
-import { NotesWorkspace } from './components/NotesWorkspace';
 import { PassagePane } from './components/PassagePane';
 import { QuestionsPane } from './components/QuestionsPane';
 import { RestartModal } from './components/RestartModal';
 import { RestrictedAccessModal } from './components/RestrictedAccessModal';
 import { ResultsView } from './components/ResultsView';
 import { SidebarNav, type SidebarToolKey } from './components/SidebarNav';
-import { SpeakingWorkspace } from './components/SpeakingWorkspace';
 import { StudentModuleView } from './components/StudentModuleView';
+
+const AdminPanel = lazy(() =>
+  import('./components/AdminPanel').then((m) => ({ default: m.AdminPanel }))
+);
+const IeltsDnaWorkspace = lazy(() =>
+  import('./components/IeltsDnaWorkspace').then((m) => ({
+    default: m.IeltsDnaWorkspace,
+  }))
+);
+const FullExamRunner = lazy(() =>
+  import('./components/FullExamRunner').then((m) => ({
+    default: m.FullExamRunner,
+  }))
+);
+const NotesWorkspace = lazy(() =>
+  import('./components/NotesWorkspace').then((m) => ({
+    default: m.NotesWorkspace,
+  }))
+);
+const SpeakingWorkspace = lazy(() =>
+  import('./components/SpeakingWorkspace').then((m) => ({
+    default: m.SpeakingWorkspace,
+  }))
+);
 import {
   AnnotationToolbar,
   StudyNotesOverlay,
@@ -123,6 +141,7 @@ import {
   saveSidebarExpandedPref,
 } from './utils/notesStore';
 import { isAdminAuthenticated, logoutAdmin } from './utils/adminAuth';
+import { sanitizeImageUrl } from './utils/urlSafety';
 
 function getOptionalTimerQueryOverride(): number | undefined {
   if (typeof window === 'undefined') return undefined;
@@ -1585,6 +1604,14 @@ export default function App() {
     });
   }, []);
 
+  const handleOpenToolsProgress = useCallback(() => {
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      setIsMobileSidebarOpen(true);
+    } else {
+      setIsDesktopSidebarExpanded(true);
+    }
+  }, []);
+
   const answeredCount = Object.values(attempt.answers).filter((v) =>
     isQuestionAnswered(v)
   ).length;
@@ -1645,12 +1672,22 @@ export default function App() {
     ) ?? activeListeningTest.sections[0];
 
   const handleUpdateBrandAssets = useCallback((next: BrandAssets) => {
-    setBrandAssets(next);
-    saveBrandAssets(next);
+    const safeLogo = sanitizeImageUrl(next.logoUrl, DEFAULT_BRAND_ASSETS.logoUrl);
+    const safeBanner = sanitizeImageUrl(
+      next.studyAbroadBannerUrl,
+      DEFAULT_BRAND_ASSETS.studyAbroadBannerUrl
+    );
+    const sanitizedNext: BrandAssets = {
+      ...next,
+      logoUrl: safeLogo,
+      studyAbroadBannerUrl: safeBanner,
+    };
+    setBrandAssets(sanitizedNext);
+    saveBrandAssets(sanitizedNext);
     if (typeof document !== 'undefined') {
       const iconLink = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
-      if (iconLink && next.logoUrl.trim()) {
-        iconLink.href = next.logoUrl.trim();
+      if (iconLink && safeLogo) {
+        iconLink.href = safeLogo;
       }
     }
   }, []);
@@ -1790,6 +1827,9 @@ export default function App() {
           onStartMockTest={() => handleLaunchInStudentPortal(MOCK_TEST_1.id)}
           onStartFullExam={() => handleSelectSection('mock-exam')}
           onOpenModule={(module) => handleSelectSection(module)}
+          onOpenToolsProgress={handleOpenToolsProgress}
+          onOpenWeaknessHeatmap={handleOpenWeaknessHeatmap}
+          onOpenBandDiff={handleOpenBandDiff}
           onOpenThoughtBridge={() =>
             setThoughtBridgeState({
               isOpen: true,
@@ -1809,52 +1849,60 @@ export default function App() {
           }}
         />
       ) : portalMode === 'notes' ? (
-        <NotesWorkspace palette={palette} contrast={prefs.contrast} />
+        <Suspense fallback={<div className={`flex-1 flex items-center justify-center text-sm ${palette.textMuted}`}>Loading study notes...</div>}>
+          <NotesWorkspace palette={palette} contrast={prefs.contrast} />
+        </Suspense>
       ) : portalMode === 'full-exam' ? (
-        <FullExamRunner
-          allTests={tests}
-          speakingTests={speakingTests}
-          contrast={prefs.contrast}
-          palette={palette}
-          fontScale={fontScale}
-          language={prefs.language || 'en'}
-          whatsAppNumber={brandAssets.whatsAppNumber}
-          onExitToHome={() => handleSelectSection('home')}
-        />
+        <Suspense fallback={<div className={`flex-1 flex items-center justify-center text-sm ${palette.textMuted}`}>Loading full mock exam...</div>}>
+          <FullExamRunner
+            allTests={tests}
+            speakingTests={speakingTests}
+            contrast={prefs.contrast}
+            palette={palette}
+            fontScale={fontScale}
+            language={prefs.language || 'en'}
+            whatsAppNumber={brandAssets.whatsAppNumber}
+            onExitToHome={() => handleSelectSection('home')}
+          />
+        </Suspense>
       ) : portalMode === 'speaking' ? (
-        <SpeakingWorkspace
-          key={`speaking-${speakingViewResetTick}`}
-          tests={speakingTests}
-          initialTestId={
-            activeTest.module === 'speaking' ? activeTest.id : speakingTests[0]?.id
-          }
-          startInWorkspace={speakingLaunchWorkspace}
-          whatsAppNumber={brandAssets.whatsAppNumber}
-          language={prefs.language || 'en'}
-          onBackToHome={() => handleSelectSection('home')}
-          onOpenThoughtBridge={() =>
-            setThoughtBridgeState({
-              isOpen: true,
-              initialTab: 'thought-bridge',
-            })
-          }
-          palette={palette}
-        />
+        <Suspense fallback={<div className={`flex-1 flex items-center justify-center text-sm ${palette.textMuted}`}>Loading speaking module...</div>}>
+          <SpeakingWorkspace
+            key={`speaking-${speakingViewResetTick}`}
+            tests={speakingTests}
+            initialTestId={
+              activeTest.module === 'speaking' ? activeTest.id : speakingTests[0]?.id
+            }
+            startInWorkspace={speakingLaunchWorkspace}
+            whatsAppNumber={brandAssets.whatsAppNumber}
+            language={prefs.language || 'en'}
+            onBackToHome={() => handleSelectSection('home')}
+            onOpenThoughtBridge={() =>
+              setThoughtBridgeState({
+                isOpen: true,
+                initialTab: 'thought-bridge',
+              })
+            }
+            palette={palette}
+          />
+        </Suspense>
       ) : portalMode === 'admin' ? (
-        <AdminPanel
-          tests={tests}
-          onSaveTest={handleSaveTestPack}
-          onDeleteTest={handleDeleteTestPack}
-          onLaunchInStudentPortal={handleLaunchInStudentPortal}
-          brandAssets={brandAssets}
-          onUpdateBrandAssets={handleUpdateBrandAssets}
-          onResetBrandAssets={handleResetBrandAssets}
-          onLockAndExit={() => {
-            logoutAdmin();
-            handleSelectSection('home');
-          }}
-          palette={palette}
-        />
+        <Suspense fallback={<div className={`flex-1 flex items-center justify-center text-sm ${palette.textMuted}`}>Loading admin workspace...</div>}>
+          <AdminPanel
+            tests={tests}
+            onSaveTest={handleSaveTestPack}
+            onDeleteTest={handleDeleteTestPack}
+            onLaunchInStudentPortal={handleLaunchInStudentPortal}
+            brandAssets={brandAssets}
+            onUpdateBrandAssets={handleUpdateBrandAssets}
+            onResetBrandAssets={handleResetBrandAssets}
+            onLockAndExit={() => {
+              logoutAdmin();
+              handleSelectSection('home');
+            }}
+            palette={palette}
+          />
+        </Suspense>
       ) : activeTest.module === 'writing' ? (
         writingViewMode === 'library' ? (
           <WritingLibraryLobby
@@ -2230,15 +2278,19 @@ export default function App() {
         palette={palette}
       />
 
-      <IeltsDnaWorkspace
-        isOpen={thoughtBridgeState.isOpen}
-        initialTab={thoughtBridgeState.initialTab}
-        onClose={() =>
-          setThoughtBridgeState((prev) => ({ ...prev, isOpen: false }))
-        }
-        contrast={prefs.contrast}
-        palette={palette}
-      />
+      {thoughtBridgeState.isOpen && (
+        <Suspense fallback={null}>
+          <IeltsDnaWorkspace
+            isOpen={thoughtBridgeState.isOpen}
+            initialTab={thoughtBridgeState.initialTab}
+            onClose={() =>
+              setThoughtBridgeState((prev) => ({ ...prev, isOpen: false }))
+            }
+            contrast={prefs.contrast}
+            palette={palette}
+          />
+        </Suspense>
+      )}
 
       <RestrictedAccessModal
         isOpen={isRestrictedModalOpen}
@@ -2250,6 +2302,8 @@ export default function App() {
         contrast={prefs.contrast}
         palette={palette}
       />
+
+      <IeltsLocalChatbot />
     </div>
   );
 }

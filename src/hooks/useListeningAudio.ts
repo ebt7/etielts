@@ -6,6 +6,7 @@ import type {
   ListeningTranscriptLine,
   PartNumber4,
 } from '../types/ielts';
+import { sanitizeAudioUrl } from '../utils/urlSafety';
 
 export type ListeningAudioSourceType = 'audio_file' | 'speech_synthesis' | 'none';
 export type ListeningAudioStatus =
@@ -348,9 +349,16 @@ export function useListeningAudio({
   const startAudioFilePlayback = useCallback(
     (partNumber: PartNumber4, token: number) => {
       const section = sortedSections.find((s) => s.partNumber === partNumber);
-      const url = section?.audioUrl?.trim() || test.audioUrl?.trim();
-      if (!url) {
+      const rawUrl = section?.audioUrl?.trim() || test.audioUrl?.trim();
+      if (!rawUrl) {
         setErrorMessage('No audio file URL found for this Listening part.');
+        setStatus('error');
+        return;
+      }
+
+      const url = sanitizeAudioUrl(rawUrl);
+      if (!url) {
+        setErrorMessage('Invalid or unsafe audio URL for this Listening part.');
         setStatus('error');
         return;
       }

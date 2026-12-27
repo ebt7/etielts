@@ -4,6 +4,7 @@ import type {
   ExtractionModelOption,
   ExtractionRequestPayload,
 } from '../types/ielts';
+import { getAdminSessionToken } from '../utils/adminAuth';
 import { normalizeExtractedTest } from '../utils/testNormalizer';
 
 export interface ParsedUploadFile {
@@ -77,13 +78,21 @@ export async function readAudioFileAsUrl(file: File): Promise<string> {
 export async function extractTestWithGemini(
   payload: ExtractionRequestPayload
 ): Promise<{ test: AnyIELTSTest; modelUsed: ExtractionModelOption }> {
+  const token = getAdminSessionToken();
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
   const response = await fetch('/api/extract-test', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers,
     body: JSON.stringify(payload),
   });
 
-  const data = (await response.json()) as {
+  const data = (await response.json().catch(() => ({}))) as {
     extracted?: Record<string, unknown>;
     modelUsed?: ExtractionModelOption;
     error?: string;

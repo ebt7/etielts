@@ -22,6 +22,7 @@ import {
   type StudyNoteTag,
 } from '../utils/notesStore';
 import type { ThemePalette } from '../utils/themeTokens';
+import { sanitizePdfUrl } from '../utils/urlSafety';
 
 interface NotesWorkspaceProps {
   palette: ThemePalette;
@@ -79,6 +80,11 @@ export function NotesWorkspace({ palette, contrast }: NotesWorkspaceProps) {
     if (byId) return byId;
     return filteredNotes[0] ?? notes[0] ?? null;
   }, [notes, selectedNoteId, filteredNotes]);
+
+  const safePdfUrl = useMemo(
+    () => (activeNote?.isPdf ? sanitizePdfUrl(activeNote.pdfUrl) : ''),
+    [activeNote]
+  );
 
   useEffect(() => {
     if (activeNote && activeNote.id !== selectedNoteId) {
@@ -183,7 +189,7 @@ export function NotesWorkspace({ palette, contrast }: NotesWorkspaceProps) {
             </div>
             <div className="min-w-0">
               <h1 className={`text-lg sm:text-xl font-extrabold tracking-tight ${palette.textPrimary}`}>
-                Personal IELTS Study Notes & Official PDF Library
+                Personal IELTS Study Notes & PDF Library
               </h1>
               <p className={`text-xs sm:text-sm mt-0.5 ${palette.textMuted}`}>
                 Explore original PDF study notes in exact layout or capture your own Band 8+ text reminders locally.
@@ -400,7 +406,7 @@ export function NotesWorkspace({ palette, contrast }: NotesWorkspaceProps) {
                   <div className="flex flex-wrap items-center gap-2.5">
                     {activeNote.isPdf ? (
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold bg-teal-100 text-[#0f766e] border border-teal-200">
-                        Official PDF Study Document
+                        PDF Study Document
                       </span>
                     ) : (
                       <label className="inline-flex items-center gap-1.5 text-xs font-semibold">
@@ -434,10 +440,10 @@ export function NotesWorkspace({ palette, contrast }: NotesWorkspaceProps) {
                   <div className="flex items-center gap-2 shrink-0">
                     {activeNote.isPdf ? (
                       <div className="flex flex-wrap items-center gap-2">
-                        {activeNote.pdfUrl && (
+                        {safePdfUrl && (
                           <>
                             <a
-                              href={activeNote.pdfUrl}
+                              href={safePdfUrl}
                               target="_blank"
                               rel="noopener noreferrer"
                               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
@@ -450,7 +456,7 @@ export function NotesWorkspace({ palette, contrast }: NotesWorkspaceProps) {
                               <span>Open in New Tab</span>
                             </a>
                             <a
-                              href={activeNote.pdfUrl}
+                              href={safePdfUrl}
                               download={activeNote.fileName || 'IELTS_Study_Note.pdf'}
                               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                                 isDarkContrast
@@ -543,9 +549,9 @@ export function NotesWorkspace({ palette, contrast }: NotesWorkspaceProps) {
                     </p>
 
                     <div className="w-full rounded-2xl overflow-hidden border border-slate-300 bg-slate-900 shadow-sm relative min-h-[680px]">
-                      {activeNote.pdfUrl ? (
+                      {safePdfUrl ? (
                         <iframe
-                          src={`${activeNote.pdfUrl}#view=FitH`}
+                          src={`${safePdfUrl}#view=FitH`}
                           title={activeNote.title}
                           className="w-full h-[680px] sm:h-[750px] border-0 bg-white block"
                         />

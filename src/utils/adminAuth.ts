@@ -1,8 +1,8 @@
 /**
  * Admin Authentication and Session Security Module
- * 
- * Provides single-owner client-side password verification using SHA-256
- * digest comparison, sessionStorage persistence, and brute-force lockout.
+ *
+ * Provides SHA-256 verification, server-backed HMAC session tokens,
+ * sessionStorage persistence, and brute-force lockout.
  */
 
 export const ADMIN_PASSWORD_HASH =
@@ -36,23 +36,42 @@ export async function verifyAdminPassword(candidate: string): Promise<boolean> {
 }
 
 /**
- * Checks if the current browser tab holds an active authenticated admin session in sessionStorage.
+ * Returns the active session token stored in sessionStorage if present and unexpired.
  */
-export function isAdminAuthenticated(): boolean {
+export function getAdminSessionToken(): string | null {
   try {
-    if (typeof sessionStorage === 'undefined') return false;
+    if (typeof sessionStorage === 'undefined') return null;
     const token = sessionStorage.getItem(ADMIN_SESSION_KEY);
-    return Boolean(token && token.length > 8);
+    if (!token || token.length <= 8) return null;
+    if (token.startsWith('et_adm_v1.')) {
+      const parts = token.split('.');
+      const expMs = Number(parts[1]);
+      if (!Number.isFinite(expMs) || expMs <= Date.now()) {
+        sessionStorage.removeItem(ADMIN_SESSION_KEY);
+        return null;
+      }
+    }
+    return token;
   } catch {
-    return false;
+    return null;
   }
 }
 
 /**
- * Creates and stores an active session token in sessionStorage.
+ * Checks if the current browser tab holds an active authenticated admin session in sessionStorage.
  */
-export function setAdminAuthenticated(): string {
-  const token = `et_adm_${Date.now()}_${Math.random().toString(36).substring(2, 10)}`;
+export function isAdminAuthenticated(): boolean {
+  return Boolean(getAdminSessionToken());
+}
+
+/**
+ * Stores an authenticated session token in sessionStorage and clears failed counters.
+ */
+export function setAdminAuthenticated(serverToken?: string): string {
+  const token =
+    serverToken && serverToken.length > 8
+      ? serverToken
+      : `et_adm_${Date.now()}_${Math.random().toString(36).substring(2, 10)}`;
   try {
     if (typeof sessionStorage !== 'undefined') {
       sessionStorage.setItem(ADMIN_SESSION_KEY, token);
@@ -63,6 +82,85 @@ export function setAdminAuthenticated(): string {
     // Graceful storage fallback
   }
   return token;
+}
+
+/**
+ * Authenticates admin passcode with the Express backend and persists the signed session token.
+ * Falls back to local SHA-256 verification only when no backend endpoint is reachable (e.g. static build preview).
+ */
+export async function authenticateAdminSession(candidate: string): Promise<{
+  ok: boolean;
+  retryAfterSeconds?: number;
+  error?: string;
+}> {
+  if (!candidate || typeof candidate !== 'string') {
+    return { ok: false, error: 'Incorrect password' };
+  }
+
+  try {
+    const response = await fetch('/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: candidate }),
+    });
+
+    if (response.status === 404) {
+      // Static-only hosting fallback where /api routes do not exist
+      const localOk = await verifyAdminPassword(candidate);
+      if (localOk) {
+        setAdminAuthenticated();
+        return { ok: true };
+      }
+      return { ok: false, error: 'Incorrect password' };
+    }
+
+    const payload = (await response.json().catch(() => ({}))) as {
+      authenticated?: boolean;
+      token?: string;
+      retryAfterSeconds?: number;
+      error?: string;
+    };
+
+    if (response.ok && payload.authenticated && payload.token) {
+      setAdminAuthenticated(payload.token);
+      return { ok: true };
+    }
+
+    if (response.status === 429) {
+      const wait =
+        typeof payload.retryAfterSeconds === 'number'
+          ? payload.retryAfterSeconds
+          : Math.ceil(LOCKOUT_DURATION_MS / 1000);
+      try {
+        if (typeof sessionStorage !== 'undefined') {
+          sessionStorage.setItem(
+            ADMIN_LOCKOUT_EXPIRY_KEY,
+            String(Date.now() + wait * 1000)
+          );
+          sessionStorage.setItem(
+            ADMIN_FAILED_ATTEMPTS_KEY,
+            String(MAX_FAILED_ATTEMPTS)
+          );
+        }
+      } catch {
+        // Ignore storage error
+      }
+      return {
+        ok: false,
+        retryAfterSeconds: wait,
+        error: payload.error,
+      };
+    }
+
+    return { ok: false, error: payload.error || 'Incorrect password' };
+  } catch {
+    const localOk = await verifyAdminPassword(candidate);
+    if (localOk) {
+      setAdminAuthenticated();
+      return { ok: true };
+    }
+    return { ok: false, error: 'Incorrect password' };
+  }
 }
 
 /**

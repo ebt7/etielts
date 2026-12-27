@@ -233,7 +233,7 @@ export function renderBandCertificateToCanvas(
   ctx.font = '700 22px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('ET IELTS · OFFICIAL SIMULATION CERTIFICATE', centerX, badgeY + badgeH / 2 + 1);
+  ctx.fillText('ET IELTS · SIMULATION CERTIFICATE', centerX, badgeY + badgeH / 2 + 1);
 
   // Subtitle Module Heading
   ctx.fillStyle = '#0d9488';
@@ -287,7 +287,7 @@ export function renderBandCertificateToCanvas(
 
   ctx.fillStyle = '#99f6e4';
   ctx.font = '600 22px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
-  ctx.fillText('Official Computer-Delivered IELTS Scale (0.0 – 9.0)', centerX, heroY + 250);
+  ctx.fillText('Computer-Delivered IELTS Scale (0.0 – 9.0)', centerX, heroY + 250);
 
   // 6. Test Details Grid (Test Name + Raw Score / Criteria)
   const metaY = heroY + heroH + 42;
