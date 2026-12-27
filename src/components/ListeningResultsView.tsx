@@ -56,6 +56,7 @@ export function ListeningResultsView({
     partNumber: PartNumber4;
     questionNumber: number;
     lineId?: string;
+    explanation?: string;
   } | null>(null);
 
   const evidenceLineRef = useRef<HTMLDivElement | null>(null);
@@ -102,6 +103,7 @@ export function ListeningResultsView({
       partNumber: row.partNumber,
       questionNumber: row.questionNumber,
       lineId: row.evidenceLineId,
+      explanation: row.explanation,
     });
   };
 
@@ -407,6 +409,14 @@ export function ListeningResultsView({
                         <div className={`text-[11px] ${palette.textMuted}`}>
                           {QUESTION_TYPE_LABELS[row.questionType]}
                         </div>
+                        {row.explanation && (
+                          <div
+                            data-testid={`explanation-${row.questionNumber}`}
+                            className={`text-[11px] leading-snug ${palette.textMuted}`}
+                          >
+                            {row.explanation}
+                          </div>
+                        )}
                       </td>
                       <td className="py-2.5 px-3 align-top font-semibold">
                         {row.userAnswerDisplay || row.userAnswer || (
@@ -483,6 +493,16 @@ export function ListeningResultsView({
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
+
+            {activeEvidence.explanation && (
+              <div
+                data-testid="evidence-modal-explanation"
+                className={`px-5 py-2.5 border-b ${palette.border} ${palette.headerBg} text-xs shrink-0`}
+              >
+                <span className="font-bold">Answer Explanation: </span>
+                <span>{activeEvidence.explanation}</span>
+              </div>
+            )}
 
             <div className="p-5 overflow-y-auto space-y-2.5 text-sm">
               {activeEvidenceSection.scriptLines &&

@@ -17,8 +17,9 @@ import { sanitizeImageUrl } from './urlSafety';
 import { EXPERT_WHATSAPP_NUMBER } from './whatsapp';
 
 const KEYS = {
-  tests: 'ielts_cd_tests_v26',
+  tests: 'ielts_cd_tests_v27',
   legacyTestsKeys: [
+    'ielts_cd_tests_v26',
     'ielts_cd_tests_v25',
     'ielts_cd_tests_v24',
     'ielts_cd_tests_v23',

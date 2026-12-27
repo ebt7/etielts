@@ -4,6 +4,11 @@ import { LISTENING_MOCK_TEST_2 } from './listeningMockTest2';
 import { LISTENING_PRACTICE_TEST_1 } from './listeningPracticeTest1';
 import { LISTENING_PRACTICE_TEST_2 } from './listeningPracticeTest2';
 import { LISTENING_PRACTICE_TEST_3 } from './listeningPracticeTest3';
+import { LISTENING_PRACTICE_TEST_4 } from './listeningPracticeTest4';
+import { LISTENING_PRACTICE_TEST_5 } from './listeningPracticeTest5';
+import { LISTENING_PRACTICE_TEST_6 } from './listeningPracticeTest6';
+import { LISTENING_PRACTICE_TEST_7 } from './listeningPracticeTest7';
+import { LISTENING_PRACTICE_TEST_8 } from './listeningPracticeTest8';
 import { MOCK_TEST_1 } from './mockTest1';
 import { MOCK_TEST_2 } from './mockTest2';
 import { MOCK_TEST_3 } from './mockTest3';
@@ -83,6 +88,11 @@ export {
   LISTENING_PRACTICE_TEST_1,
   LISTENING_PRACTICE_TEST_2,
   LISTENING_PRACTICE_TEST_3,
+  LISTENING_PRACTICE_TEST_4,
+  LISTENING_PRACTICE_TEST_5,
+  LISTENING_PRACTICE_TEST_6,
+  LISTENING_PRACTICE_TEST_7,
+  LISTENING_PRACTICE_TEST_8,
   MOCK_TEST_1,
   MOCK_TEST_2,
   MOCK_TEST_3,
@@ -198,6 +208,11 @@ export const INITIAL_MOCK_TESTS: AnyIELTSTest[] = [
   LISTENING_PRACTICE_TEST_1,
   LISTENING_PRACTICE_TEST_2,
   LISTENING_PRACTICE_TEST_3,
+  LISTENING_PRACTICE_TEST_4,
+  LISTENING_PRACTICE_TEST_5,
+  LISTENING_PRACTICE_TEST_6,
+  LISTENING_PRACTICE_TEST_7,
+  LISTENING_PRACTICE_TEST_8,
   SAMPLE_WRITING_TEST_1,
   WRITING_MOCK_TEST_1,
   WRITING_MOCK_TEST_2,

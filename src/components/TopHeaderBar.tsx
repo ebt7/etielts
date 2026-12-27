@@ -1,16 +1,15 @@
 import { useEffect, useState } from 'react';
 import {
   BookOpen,
-  ChevronDown,
   ClipboardCheck,
   Clock,
   Contrast,
   Eye,
   EyeOff,
-  Globe,
   Headphones,
   HelpCircle,
   Home,
+  Languages,
   Menu,
   Mic,
   Pause,
@@ -215,10 +214,10 @@ export function TopHeaderBar({
 
   return (
     <header
-      className={`${contrast !== 'black-on-white' ? palette.headerBg : 'bg-[#8FBEA2]'} ${activeColorConfig.borderBottom} px-3 py-2 flex flex-wrap xl:flex-nowrap items-center justify-between gap-2 shrink-0 transition-all duration-300`}
+      className={`${contrast !== 'black-on-white' ? palette.headerBg : 'bg-[#8FBEA2]'} ${activeColorConfig.borderBottom} ${showExamControls ? 'px-2 min-[1400px]:px-3 py-1.5 gap-1 min-[1400px]:gap-1.5' : 'px-3 py-2 gap-1.5'} flex flex-wrap xl:flex-nowrap items-center justify-between shrink-0 transition-all duration-300`}
     >
       {/* Left: Sidebar Toggle, ET IELTS Brand Home Button, Module Navigation Tabs, Test Selector & Candidate ID */}
-      <div className="flex flex-wrap xl:flex-nowrap items-center gap-x-2 gap-y-1.5 min-w-0 max-w-full">
+      <div className={`flex flex-wrap xl:flex-nowrap items-center ${showExamControls ? 'gap-x-1 min-[1400px]:gap-x-1.5' : 'gap-x-2'} gap-y-1.5 min-w-0 max-w-full`}>
         <button
           type="button"
           data-testid="sidebar-toggle-btn"
@@ -234,7 +233,7 @@ export function TopHeaderBar({
               : t('sidebarExpand', language) || 'Expand Sidebar'
           }
           onClick={onToggleSidebar}
-          className={`inline-flex items-center justify-center w-9 h-9 rounded-lg border transition-colors cursor-pointer shrink-0 ${
+          className={`inline-flex items-center justify-center ${showExamControls ? 'w-8 h-8 min-[1720px]:w-9 min-[1720px]:h-9' : 'w-9 h-9'} rounded-lg border transition-colors cursor-pointer shrink-0 ${
             contrast !== 'black-on-white'
               ? `${palette.border} ${palette.surfaceBg} ${palette.textPrimary} ${palette.optionHover}`
               : isSidebarOpen
@@ -271,13 +270,13 @@ export function TopHeaderBar({
               src={logoUrl}
               alt="ET IELTS — Learn, Practice, Achieve"
               onError={() => setLogoFailed(true)}
-              className="h-8 sm:h-9 w-auto object-contain shrink-0 block"
+              className={`${showExamControls ? 'h-7 min-[1720px]:h-9' : 'h-8 sm:h-9'} w-auto object-contain shrink-0 block`}
             />
           )}
         </button>
 
         <div
-          className={`flex flex-wrap items-center gap-1 max-w-full ${
+          className={`flex flex-wrap ${showExamControls ? 'lg:flex-nowrap gap-0.5 min-[1720px]:gap-1' : 'gap-1'} items-center max-w-full ${
             contrast === 'black-on-white'
               ? 'bg-[#ACD0B8] rounded-lg ring-1 ring-[#729F84]'
               : ''
@@ -303,13 +302,24 @@ export function TopHeaderBar({
                     onSelectSection(item.id);
                   }
                 }}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold rounded-lg border transition-all duration-300 ease-out cursor-pointer whitespace-nowrap ${
+                className={`inline-flex items-center ${
+                  showExamControls
+                    ? 'gap-0.5 min-[1400px]:gap-1 min-[1720px]:gap-1.5 px-1 min-[1400px]:px-2 min-[1720px]:px-2.5 py-1 min-[1720px]:py-1.5 text-[10.5px] min-[1400px]:text-[11px] min-[1720px]:text-xs'
+                    : 'gap-1.5 px-2.5 py-1.5 text-xs'
+                } font-bold rounded-lg border transition-all duration-300 ease-out cursor-pointer whitespace-nowrap ${
                   isActive
                     ? itemColors.solid
                     : `bg-white text-slate-700 border-slate-200 shadow-2xs ${itemColors.hover}`
                 }`}
               >
-                <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <Icon
+                  className={`${
+                    showExamControls
+                      ? 'w-3 h-3 min-[1400px]:w-3.5 min-[1400px]:h-3.5'
+                      : 'w-3.5 h-3.5'
+                  } shrink-0`}
+                  aria-hidden="true"
+                />
                 <span>{itemLabel}</span>
               </button>
             );
@@ -321,7 +331,7 @@ export function TopHeaderBar({
             aria-label="Select Mock Test Pack"
             value={activeTestId}
             onChange={(e) => onSelectActiveTest(e.target.value)}
-            className={`max-w-[165px] xl:max-w-[205px] px-1.5 py-1 text-xs font-semibold border ${palette.inputBorder} ${palette.inputBg} ${palette.inputText} cursor-pointer`}
+            className={`min-w-[56px] w-full max-w-[92px] min-[1400px]:max-w-[148px] min-[1720px]:max-w-[205px] h-[28px] px-1.5 py-0.5 text-[10.5px] min-[1400px]:text-[11px] min-[1720px]:text-xs font-semibold rounded-md border ${palette.inputBorder} ${palette.inputBg} ${palette.inputText} cursor-pointer shrink truncate`}
           >
             {sectionTests.map((pack) => (
               <option key={pack.id} value={pack.id}>
@@ -333,8 +343,8 @@ export function TopHeaderBar({
         )}
 
         {activeSection !== 'admin' && activeSection !== 'speaking' && activeSection !== 'mock-exam' && activeSection !== 'notes' && !isHome && !isLobby && (
-          <div className="hidden sm:flex items-center gap-1 text-xs whitespace-nowrap">
-            <UserCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <div className="hidden sm:flex items-center gap-1 text-[10px] min-[1400px]:text-[11px] min-[1720px]:text-xs whitespace-nowrap shrink-0">
+            <UserCheck className="w-3.5 h-3.5 shrink-0 hidden min-[1400px]:inline-block" aria-hidden="true" />
             <span className="font-semibold font-timer" data-testid="candidate-id">
               {candidateId}
             </span>
@@ -344,13 +354,13 @@ export function TopHeaderBar({
 
       {/* Center: Live Countdown Timer + Listening Volume + Controls */}
       {showExamControls && (
-        <div className="flex items-center gap-1 flex-wrap">
+        <div className="flex items-center gap-1 flex-wrap sm:flex-nowrap shrink-0">
           <div
             data-testid="countdown-timer"
             data-urgency={urgency}
             data-paused={timerPaused ? 'true' : 'false'}
             aria-live="polite"
-            className={`flex items-center gap-1 px-2 py-1 border text-xs sm:text-sm font-semibold whitespace-nowrap ${
+            className={`flex items-center gap-1 h-[28px] px-1.5 border text-xs font-semibold whitespace-nowrap ${
               timerPaused && !isSubmitted
                 ? `border-amber-500 ${palette.surfaceBg}`
                 : isWarning && !isSubmitted
@@ -377,7 +387,7 @@ export function TopHeaderBar({
 
           {isListening && onChangeListeningVolume && (
             <label
-              className={`inline-flex items-center gap-1 px-1.5 py-1 border ${palette.border} ${palette.surfaceBg}`}
+              className={`inline-flex items-center gap-1 h-[28px] px-1.5 border ${palette.border} ${palette.surfaceBg}`}
               title={`Audio Volume: ${Math.round(listeningVolume * 100)}%`}
             >
               {listeningVolume <= 0.01 ? (
@@ -394,7 +404,7 @@ export function TopHeaderBar({
                 aria-label="Listening audio volume"
                 data-testid="header-volume-slider"
                 onChange={(e) => onChangeListeningVolume(Number(e.target.value))}
-                className="w-16 xl:w-20 accent-teal-700 cursor-pointer"
+                className="w-11 min-[1400px]:w-16 min-[1720px]:w-20 accent-teal-700 cursor-pointer"
               />
             </label>
           )}
@@ -404,8 +414,9 @@ export function TopHeaderBar({
               type="button"
               onClick={onToggleTimerPaused}
               aria-label={timerPaused ? 'Resume timer' : 'Pause timer'}
+              title={timerPaused ? 'Resume timer' : 'Pause timer'}
               aria-pressed={timerPaused}
-              className={`inline-flex items-center gap-1 px-1.5 py-1 text-xs font-medium border cursor-pointer whitespace-nowrap ${
+              className={`inline-flex items-center gap-1 h-[28px] px-1.5 text-xs font-medium border cursor-pointer whitespace-nowrap ${
                 timerPaused
                   ? `${palette.activeTabBg} ${palette.activeTabText} ${palette.accentBorder}`
                   : `${palette.border} ${palette.surfaceBg} ${palette.optionHover}`
@@ -414,12 +425,12 @@ export function TopHeaderBar({
               {timerPaused ? (
                 <>
                   <Play className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span className="hidden xl:inline">Resume</span>
+                  <span className="hidden min-[1720px]:inline">Resume</span>
                 </>
               ) : (
                 <>
                   <Pause className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span className="hidden xl:inline">Pause</span>
+                  <span className="hidden min-[1720px]:inline">Pause</span>
                 </>
               )}
             </button>
@@ -429,17 +440,18 @@ export function TopHeaderBar({
             type="button"
             onClick={onToggleTimerHidden}
             aria-label={timerHidden ? 'Show timer' : 'Hide timer'}
-            className={`inline-flex items-center gap-1 px-1.5 py-1 text-xs font-medium border ${palette.border} ${palette.surfaceBg} ${palette.optionHover} cursor-pointer whitespace-nowrap`}
+            title={timerHidden ? 'Show timer' : 'Hide timer'}
+            className={`inline-flex items-center gap-1 h-[28px] px-1.5 text-xs font-medium border ${palette.border} ${palette.surfaceBg} ${palette.optionHover} cursor-pointer whitespace-nowrap`}
           >
             {timerHidden ? (
               <>
                 <Eye className="w-3.5 h-3.5" aria-hidden="true" />
-                <span className="hidden xl:inline">Show</span>
+                <span className="hidden min-[1720px]:inline">Show</span>
               </>
             ) : (
               <>
                 <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
-                <span className="hidden xl:inline">Hide</span>
+                <span className="hidden min-[1720px]:inline">Hide</span>
               </>
             )}
           </button>
@@ -451,23 +463,23 @@ export function TopHeaderBar({
               onClick={onOpenRestart}
               aria-label="Restart exam"
               title="Restart exam and reset timer"
-              className={`inline-flex items-center gap-1 px-1.5 py-1 text-xs font-medium border ${palette.border} ${palette.surfaceBg} ${palette.optionHover} cursor-pointer whitespace-nowrap`}
+              className={`inline-flex items-center gap-1 h-[28px] px-1.5 text-xs font-medium border ${palette.border} ${palette.surfaceBg} ${palette.optionHover} cursor-pointer whitespace-nowrap`}
             >
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-              <span className="hidden xl:inline">Restart</span>
+              <span className="hidden min-[1720px]:inline">Restart</span>
             </button>
           )}
         </div>
       )}
 
       {/* Right: Text Size, Contrast Theme & Help */}
-      <div className="flex items-center gap-1.5 flex-nowrap shrink-0 ml-auto">
+      <div className={`flex items-center ${showExamControls ? 'gap-1' : 'gap-1.5'} flex-nowrap shrink-0 ml-auto`}>
         {showExamControls && (
           <select
             aria-label="Text Size"
             value={fontSize}
             onChange={(e) => onChangeFontSize(e.target.value as FontSizeOption)}
-            className={`h-[30px] px-2 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
+            className={`h-[28px] max-w-[82px] min-[1400px]:max-w-none px-1 min-[1400px]:px-1.5 text-[10.5px] min-[1400px]:text-[11px] min-[1720px]:text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
               contrast === 'black-on-white'
                 ? 'bg-white text-slate-700 border-slate-200 shadow-2xs hover:bg-[#F0FDFA] hover:text-[#0f766e] hover:border-[#0f766e]/40'
                 : `${palette.inputBorder} ${palette.inputBg} ${palette.inputText}`
@@ -481,20 +493,24 @@ export function TopHeaderBar({
 
         {onChangeLanguage && (
           <label
-            className={`relative inline-flex items-center gap-1.5 h-[30px] px-2.5 text-xs font-semibold rounded-lg border transition-all duration-200 cursor-pointer whitespace-nowrap ${
+            className={`relative inline-flex items-center justify-center w-7 h-7 rounded-lg border transition-all duration-200 cursor-pointer shrink-0 focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-[#0f766e] ${
               contrast === 'black-on-white'
-                ? 'bg-white text-slate-700 border-slate-200 shadow-2xs hover:bg-[#F0FDFA] hover:text-[#0f766e] hover:border-[#0f766e]/40'
+                ? 'bg-white text-[#0f766e] border-slate-200 shadow-2xs hover:bg-[#F0FDFA] hover:border-[#0f766e]/40'
                 : `${palette.inputBorder} ${palette.inputBg} ${palette.inputText} ${palette.optionHover}`
             }`}
             title="Multi-Language Switcher"
           >
-            <Globe className="w-3.5 h-3.5 text-[#0f766e] shrink-0" aria-hidden="true" />
+            <Languages className="w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true" />
             <select
               aria-label="Multi-Language Switcher"
               data-testid="header-language-select"
               value={language}
               onChange={(e) => onChangeLanguage(e.target.value as SupportedLanguage)}
-              className="appearance-none bg-transparent text-xs font-semibold outline-hidden cursor-pointer pr-3.5 leading-none"
+              className={`absolute inset-0 w-full h-full opacity-0 cursor-pointer ${
+                contrast === 'black-on-white'
+                  ? 'bg-white text-slate-800'
+                  : `${palette.inputBg} ${palette.inputText}`
+              }`}
             >
               <option value="en">English (EN)</option>
               <option value="bn">বাংলা (BN)</option>
@@ -505,37 +521,33 @@ export function TopHeaderBar({
               <option value="zh">中文 (ZH)</option>
               <option value="id">Bahasa (ID)</option>
             </select>
-            <ChevronDown
-              className="w-3 h-3 opacity-60 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2"
-              aria-hidden="true"
-            />
           </label>
         )}
 
         <label
-          className={`relative inline-flex items-center gap-1.5 h-[30px] px-2.5 text-xs font-semibold rounded-lg border transition-all duration-200 cursor-pointer whitespace-nowrap ${
+          className={`relative inline-flex items-center justify-center w-7 h-7 rounded-lg border transition-all duration-200 cursor-pointer shrink-0 focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-[#0f766e] ${
             contrast === 'black-on-white'
-              ? 'bg-white text-slate-700 border-slate-200 shadow-2xs hover:bg-[#F0FDFA] hover:text-[#0f766e] hover:border-[#0f766e]/40'
+              ? 'bg-white text-slate-600 border-slate-200 shadow-2xs hover:bg-[#F0FDFA] hover:text-[#0f766e] hover:border-[#0f766e]/40'
               : `${palette.inputBorder} ${palette.inputBg} ${palette.inputText} ${palette.optionHover}`
           }`}
           title="Theme Contrast"
         >
-          <Contrast className="w-3.5 h-3.5 text-slate-500 shrink-0" aria-hidden="true" />
+          <Contrast className="w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true" />
           <select
             aria-label="Theme Contrast"
             data-testid="header-contrast-select"
             value={contrast}
             onChange={(e) => onChangeContrast(e.target.value as ContrastTheme)}
-            className="appearance-none bg-transparent text-xs font-semibold outline-hidden cursor-pointer pr-3.5 leading-none"
+            className={`absolute inset-0 w-full h-full opacity-0 cursor-pointer ${
+              contrast === 'black-on-white'
+                ? 'bg-white text-slate-800'
+                : `${palette.inputBg} ${palette.inputText}`
+            }`}
           >
             <option value="black-on-white">Black on White</option>
             <option value="white-on-black">White on Black</option>
             <option value="yellow-on-black">Yellow on Black</option>
           </select>
-          <ChevronDown
-            className="w-3 h-3 opacity-60 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2"
-            aria-hidden="true"
-          />
         </label>
 
         {showExamControls && (
@@ -543,14 +555,15 @@ export function TopHeaderBar({
             type="button"
             onClick={onOpenHelp}
             aria-label="Help"
-            className={`inline-flex items-center gap-1 h-[30px] px-2.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${
+            title="Help"
+            className={`inline-flex items-center gap-1 h-[28px] px-1.5 min-[1720px]:px-2.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${
               contrast === 'black-on-white'
                 ? 'bg-white text-slate-700 border-slate-200 shadow-2xs hover:bg-[#F0FDFA] hover:text-[#0f766e] hover:border-[#0f766e]/40'
                 : `${palette.border} ${palette.surfaceBg} ${palette.optionHover}`
             }`}
           >
             <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
-            <span className="hidden xl:inline">Help</span>
+            <span className="hidden min-[1720px]:inline">Help</span>
           </button>
         )}
       </div>

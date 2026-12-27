@@ -249,6 +249,23 @@ export function LandingHomePage({
         onOpenThoughtBridge={onOpenThoughtBridge}
       />
 
+      {/* Moved Hero Tagline Bar */}
+      <div
+        className={`relative z-10 py-2.5 px-4 text-center border-b ${dividerColor} ${
+          isYellow
+            ? 'bg-[#0a0a00]'
+            : isDark
+              ? 'bg-[#0b1015]'
+              : 'bg-[#f7fcfb]'
+        }`}
+      >
+        <p
+          className={`text-xs sm:text-[13px] font-medium tracking-[0.02em] whitespace-nowrap overflow-hidden text-ellipsis max-w-5xl mx-auto ${mutedText}`}
+        >
+          {t('heroTitle', language)}
+        </p>
+      </div>
+
       {/* Hero Section (Premium Mint × Emerald × Platinum White Global Network Map) */}
       <section
         className={`relative overflow-hidden ${
@@ -334,26 +351,6 @@ export function LandingHomePage({
                 <span>{t('heroEyebrow', language)}</span>
               </span>
             </div>
-
-            {/* 04. Existing Main Hero Headline */}
-            <h1
-              className="et-hero-stagger-2 font-display font-bold tracking-[-0.03em] leading-[1.12] text-balance"
-              style={{ fontSize: 'clamp(1.625rem, 3vw, 2.65rem)' }}
-            >
-              Master IELTS with the{' '}
-              <span
-                className={
-                  isYellow
-                    ? 'text-[#FDE047]'
-                    : isDark
-                      ? 'bg-gradient-to-r from-teal-300 via-teal-400 to-emerald-300 bg-clip-text text-transparent'
-                      : 'bg-gradient-to-r from-[#0f766e] to-[#0d9488] bg-clip-text text-transparent'
-                }
-              >
-                Real Computer-Delivered
-              </span>{' '}
-              Exam Experience
-            </h1>
 
             {/* 05. Existing Hero Description */}
             <p
